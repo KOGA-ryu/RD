@@ -15,10 +15,16 @@ Its job is to record whether the implementation actually matches the bounded pro
 
 - `current_phase.md`
 - `docs/30_build_phases/phase_06_predictions.md`
-- `docs/40_task_briefs/active/task_phase_06_predictions.md`
+- `docs/40_task_briefs/completed/task_phase_06_predictions.md`
 
 This document is not evidence that phase 06 is complete.
 It is the control surface that should record what changed, what remains risky, what was deferred, and whether the bounded prediction slice is truly acceptable.
+
+Current review state:
+
+- no remaining implementation findings in the bounded phase-06 slice
+- the slice is implementation-complete enough for acceptance review
+- phase 06 should stay active for control purposes until the review is explicitly accepted
 
 ## Reviewed Slice
 
@@ -38,7 +44,7 @@ The reviewed slice should prove all of the following in one coherent path:
 
 - current phase control: [../../../current_phase.md](../../../current_phase.md)
 - phase doc: [../../30_build_phases/phase_06_predictions.md](../../30_build_phases/phase_06_predictions.md)
-- task brief: [../../40_task_briefs/active/task_phase_06_predictions.md](../../40_task_briefs/active/task_phase_06_predictions.md)
+- task brief: [../../40_task_briefs/completed/task_phase_06_predictions.md](../../40_task_briefs/completed/task_phase_06_predictions.md)
 - related question packet: none
 - endgame: [../../../endgame.md](../../../endgame.md)
 
@@ -69,7 +75,7 @@ Possible support surfaces:
 - `current_phase.md`
 - `docs/20_contracts/prediction_spec.md`
 - `docs/20_contracts/prediction_artifacts.md`
-- `docs/60_reviews/active/review_phase_06_predictions.md`
+- `docs/60_reviews/accepted/review_phase_06_predictions.md`
 
 ## Review Focus
 
@@ -88,7 +94,8 @@ Check that:
 - scored rows come only from the declared fold and split selector
 - label columns are not used as inference inputs
 - scoring does not reinterpret dataset fold membership
-- no deployability or simulation assumptions leak into the slice
+- any deployability rule remains explicit, bounded, and prediction-local
+- no simulation assumptions leak into the slice
 
 ### 3. Run and artifact identity
 

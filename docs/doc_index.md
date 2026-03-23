@@ -27,9 +27,9 @@ If two docs disagree, follow the canonical document listed here for that subject
 1. [../README.md](../README.md)
 2. [../endgame.md](../endgame.md)
 3. [../current_phase.md](../current_phase.md)
-4. [30_build_phases/phase_06_predictions.md](30_build_phases/phase_06_predictions.md)
-5. [40_task_briefs/active/task_phase_06_predictions.md](40_task_briefs/active/task_phase_06_predictions.md)
-6. [60_reviews/active/review_phase_06_predictions.md](60_reviews/active/review_phase_06_predictions.md)
+4. [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
+5. [40_task_briefs/completed/task_phase_08_lineage_and_registry.md](40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
+6. [60_reviews/accepted/review_phase_08_lineage_and_registry.md](60_reviews/accepted/review_phase_08_lineage_and_registry.md)
 7. [00_mission/project_brief.md](00_mission/project_brief.md)
 8. [00_mission/end_state.md](00_mission/end_state.md)
 9. [00_mission/success_criteria.md](00_mission/success_criteria.md)
@@ -94,9 +94,9 @@ If two docs disagree, follow the canonical document listed here for that subject
 ### Current execution
 
 - active slice: [../current_phase.md](../current_phase.md)
-- active phase definition: [30_build_phases/phase_06_predictions.md](30_build_phases/phase_06_predictions.md)
-- active task brief: [40_task_briefs/active/task_phase_06_predictions.md](40_task_briefs/active/task_phase_06_predictions.md)
-- active review: [60_reviews/active/review_phase_06_predictions.md](60_reviews/active/review_phase_06_predictions.md)
+- last completed phase definition: [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
+- last completed task brief: [40_task_briefs/completed/task_phase_08_lineage_and_registry.md](40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
+- accepted review: [60_reviews/accepted/review_phase_08_lineage_and_registry.md](60_reviews/accepted/review_phase_08_lineage_and_registry.md)
 - active question packets: [50_question_packets/active/](50_question_packets/active/)
 - build phases: [30_build_phases/](30_build_phases/)
 
@@ -164,9 +164,9 @@ Read in this order:
 Read in this order:
 
 1. [../current_phase.md](../current_phase.md)
-2. [30_build_phases/phase_06_predictions.md](30_build_phases/phase_06_predictions.md)
-3. [40_task_briefs/active/task_phase_06_predictions.md](40_task_briefs/active/task_phase_06_predictions.md)
-4. [60_reviews/active/review_phase_06_predictions.md](60_reviews/active/review_phase_06_predictions.md)
+2. [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
+3. [40_task_briefs/completed/task_phase_08_lineage_and_registry.md](40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
+4. [60_reviews/accepted/review_phase_08_lineage_and_registry.md](60_reviews/accepted/review_phase_08_lineage_and_registry.md)
 
 ### “How does raw market-data ingestion work?”
 
@@ -233,9 +233,10 @@ Use this order when documents appear to disagree.
 
 ## Active Work Surfaces
 
-- current phase: [../current_phase.md](../current_phase.md)
-- last completed phase definition: [30_build_phases/phase_05_training.md](30_build_phases/phase_05_training.md)
-- last completed task brief: [40_task_briefs/completed/task_phase_05_training.md](40_task_briefs/completed/task_phase_05_training.md)
+- current control state: [../current_phase.md](../current_phase.md)
+- last completed phase definition: [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
+- last completed task brief: [40_task_briefs/completed/task_phase_08_lineage_and_registry.md](40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
+- accepted review: [60_reviews/accepted/review_phase_08_lineage_and_registry.md](60_reviews/accepted/review_phase_08_lineage_and_registry.md)
 - active question packets: [50_question_packets/active/](50_question_packets/active/)
 - active reviews: [60_reviews/active/](60_reviews/active/)
 - build phases: [30_build_phases/](30_build_phases/)

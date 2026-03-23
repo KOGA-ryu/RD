@@ -259,6 +259,21 @@ The prediction spec must define one of:
 
 If a deployability policy is declared, it must state how to determine whether each scored row is eligible for historically deployable scoring.
 
+For the first bounded prediction slice, the active deployability policy is:
+
+- `bar_close_available_at_as_of_ts`
+
+Under that policy, if the scored row is emitted successfully, then:
+
+- `prediction_available_ts = as_of_ts`
+
+This policy is intentionally narrow.
+
+It means the prediction is considered available at the row's declared `as_of_ts`, which is already the dataset layer's point-in-time-safe observation timestamp.
+
+This policy does not authorize same-bar trading by itself.
+It only makes prediction availability explicit for downstream consumers.
+
 Permitted V1 policies may include rules based on:
 
 - explicit model-availability timestamps

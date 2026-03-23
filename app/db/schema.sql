@@ -262,6 +262,109 @@ CREATE TABLE IF NOT EXISTS prediction_rows (
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
+CREATE TABLE IF NOT EXISTS simulation_runs (
+    simulation_run_id TEXT PRIMARY KEY,
+    prediction_artifact_id TEXT NOT NULL,
+    prediction_run_id TEXT NOT NULL,
+    model_artifact_id TEXT NOT NULL,
+    training_run_id TEXT NOT NULL,
+    dataset_build_id TEXT NOT NULL,
+    simulation_spec_id TEXT NOT NULL,
+    simulation_spec_version TEXT NOT NULL,
+    canonical_bar_set_id TEXT NOT NULL,
+    input_row_selector_json TEXT NOT NULL,
+    fold_handling_mode TEXT NOT NULL,
+    capital_reset_policy TEXT NOT NULL,
+    prediction_column_list_json TEXT NOT NULL,
+    action_timing_policy TEXT NOT NULL,
+    decision_rule_family TEXT NOT NULL,
+    sizing_policy_json TEXT NOT NULL,
+    order_model TEXT NOT NULL,
+    fill_model TEXT NOT NULL,
+    fee_model TEXT NOT NULL,
+    slippage_model TEXT NOT NULL,
+    mark_price_policy TEXT NOT NULL,
+    missing_market_data_policy TEXT NOT NULL,
+    determinism_mode TEXT NOT NULL,
+    portfolio_base_currency TEXT NOT NULL,
+    initial_capital REAL NOT NULL,
+    leverage_policy TEXT NOT NULL,
+    shorting_policy TEXT NOT NULL,
+    row_count_input INTEGER NOT NULL,
+    row_count_selected INTEGER NOT NULL,
+    row_count_selected_by_fold_and_split_json TEXT NOT NULL,
+    excluded_row_count_total INTEGER NOT NULL,
+    excluded_row_count_by_reason_json TEXT NOT NULL,
+    decision_count_total INTEGER NOT NULL,
+    order_count_total INTEGER NOT NULL,
+    rejected_order_count_total INTEGER NOT NULL,
+    fill_count_total INTEGER NOT NULL,
+    trade_count_total INTEGER NOT NULL,
+    portfolio_start_ts TEXT NOT NULL,
+    portfolio_end_ts TEXT NOT NULL,
+    content_hash TEXT NOT NULL,
+    code_version TEXT,
+    environment_reference TEXT,
+    run_started_at TEXT NOT NULL,
+    run_completed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS simulation_summary_metrics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    simulation_run_id TEXT NOT NULL,
+    metric_name TEXT NOT NULL,
+    metric_value REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS simulation_decision_rows (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    simulation_run_id TEXT NOT NULL,
+    decision_id TEXT NOT NULL,
+    origin_type TEXT NOT NULL,
+    origin_observation_id TEXT,
+    origin_fold_id TEXT,
+    origin_split_name TEXT,
+    ticker TEXT NOT NULL,
+    timeframe TEXT NOT NULL,
+    decision_ts TEXT NOT NULL,
+    first_actionable_ts TEXT NOT NULL,
+    intended_side TEXT NOT NULL,
+    intended_quantity REAL NOT NULL,
+    suppression_reason TEXT
+);
+
+CREATE TABLE IF NOT EXISTS simulation_fill_rows (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    simulation_run_id TEXT NOT NULL,
+    fill_id TEXT NOT NULL,
+    order_id TEXT NOT NULL,
+    decision_id TEXT NOT NULL,
+    origin_type TEXT NOT NULL,
+    origin_observation_id TEXT,
+    origin_fold_id TEXT,
+    origin_split_name TEXT,
+    ticker TEXT NOT NULL,
+    timeframe TEXT NOT NULL,
+    fill_ts TEXT NOT NULL,
+    side TEXT NOT NULL,
+    fill_price REAL NOT NULL,
+    fill_quantity REAL NOT NULL,
+    fill_notional REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS simulation_position_rows (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    simulation_run_id TEXT NOT NULL,
+    event_ts TEXT NOT NULL,
+    ticker TEXT NOT NULL,
+    timeframe TEXT NOT NULL,
+    quantity REAL NOT NULL,
+    market_price REAL NOT NULL,
+    position_value REAL NOT NULL,
+    cash_balance REAL NOT NULL,
+    equity REAL NOT NULL
+);
+
 CREATE UNIQUE INDEX IF NOT EXISTS idx_price_bars_ticker_timeframe_ts
 ON price_bars (ticker, timeframe, ts);
 
@@ -336,3 +439,27 @@ ON prediction_rows (prediction_artifact_id, observation_id, fold_id, split_name)
 
 CREATE INDEX IF NOT EXISTS idx_prediction_rows_artifact_fold_split_as_of_ts
 ON prediction_rows (prediction_artifact_id, fold_id, split_name, as_of_ts ASC, ticker ASC, observation_id ASC);
+
+CREATE INDEX IF NOT EXISTS idx_simulation_runs_prediction_artifact_run_completed_at
+ON simulation_runs (prediction_artifact_id, run_completed_at DESC, simulation_run_id DESC);
+
+CREATE INDEX IF NOT EXISTS idx_simulation_runs_simulation_spec_run_completed_at
+ON simulation_runs (simulation_spec_id, run_completed_at DESC, simulation_run_id DESC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_simulation_summary_metrics_run_metric_name
+ON simulation_summary_metrics (simulation_run_id, metric_name);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_simulation_decision_rows_run_decision_id
+ON simulation_decision_rows (simulation_run_id, decision_id);
+
+CREATE INDEX IF NOT EXISTS idx_simulation_decision_rows_run_decision_ts
+ON simulation_decision_rows (simulation_run_id, decision_ts ASC, decision_id ASC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_simulation_fill_rows_run_fill_id
+ON simulation_fill_rows (simulation_run_id, fill_id);
+
+CREATE INDEX IF NOT EXISTS idx_simulation_fill_rows_run_fill_ts
+ON simulation_fill_rows (simulation_run_id, fill_ts ASC, fill_id ASC);
+
+CREATE INDEX IF NOT EXISTS idx_simulation_position_rows_run_event_ts
+ON simulation_position_rows (simulation_run_id, event_ts ASC);

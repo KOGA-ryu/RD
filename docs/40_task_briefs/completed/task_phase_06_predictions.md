@@ -25,7 +25,7 @@ This slice exists now because the next missing ML-first substrate is a reproduci
 
 - current phase control: [../../../current_phase.md](../../../current_phase.md)
 - phase doc: [../../30_build_phases/phase_06_predictions.md](../../30_build_phases/phase_06_predictions.md)
-- active review: [../../60_reviews/active/review_phase_06_predictions.md](../../60_reviews/active/review_phase_06_predictions.md)
+- accepted review: [../../60_reviews/accepted/review_phase_06_predictions.md](../../60_reviews/accepted/review_phase_06_predictions.md)
 - related question packet, if any: none
 
 ## Task Class
@@ -150,7 +150,7 @@ The first real `prediction_spec` must contain at minimum:
 - `class_ordering_policy = none`
 - `postprocessing_policy = none`
 - `missing_input_policy = fail`
-- `deployability_policy = none`
+- `deployability_policy = bar_close_available_at_as_of_ts`
 - `determinism_mode = strict`
 - `column_naming_policy = explicit_flat_prediction_columns`
 
@@ -188,7 +188,7 @@ And must add:
 
 For this first slice:
 
-- `prediction_available_ts = none`
+- `prediction_available_ts = as_of_ts`
 
 ### First artifact format
 
@@ -209,7 +209,7 @@ It must include at minimum:
 - `output_column_list`
 - `class_ordering = none`
 - `missing_input_policy = fail`
-- `deployability_policy = none`
+- `deployability_policy = bar_close_available_at_as_of_ts`
 - `determinism_mode = strict`
 - `row_count_total`
 - `row_count_by_fold_and_split`

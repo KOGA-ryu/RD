@@ -305,6 +305,25 @@ def register_import_run_finished(
     )
 
 
+def register_import_run_materialization(
+    conn: sqlite3.Connection,
+    *,
+    import_run_id: str,
+    manifest_path: str,
+    materialized_at: str,
+) -> None:
+    _insert_materialization_record(
+        conn,
+        typed_id=import_run_id,
+        materialization_state="materialized",
+        storage_references={"manifest_path": manifest_path},
+        materialized_at=materialized_at,
+        producer_run_id=import_run_id,
+        code_version=None,
+        environment_reference=None,
+    )
+
+
 def register_feature_spec(
     conn: sqlite3.Connection,
     *,
@@ -817,6 +836,96 @@ def register_prediction_artifact(
     )
 
 
+def register_simulation_spec(
+    conn: sqlite3.Connection,
+    *,
+    simulation_spec_id: str,
+    version: str,
+    content_hash: str,
+    registered_at: str,
+) -> None:
+    _upsert_registry_entry(
+        conn,
+        typed_id=simulation_spec_id,
+        object_class="simulation_spec",
+        id_family="definition_or_config",
+        lifecycle_state="complete",
+        direct_parent_map={},
+        manifest_version=version,
+        fingerprint_map={"content_hash": content_hash},
+        summary={},
+        runtime={},
+        timestamp=registered_at,
+    )
+    _replace_parent_edges(conn, typed_id=simulation_spec_id, direct_parent_map={})
+
+
+def register_simulation_run(
+    conn: sqlite3.Connection,
+    *,
+    manifest: dict[str, Any],
+    materialized_at: str,
+    manifest_path: str,
+    decision_path: str,
+    order_path: str,
+    fill_path: str,
+    trade_path: str,
+    position_path: str,
+    portfolio_path: str,
+    metrics_path: str,
+) -> None:
+    typed_id = manifest["simulation_run_id"]
+    direct_parent_map = {
+        "prediction_artifact_id": manifest["prediction_artifact_id"],
+        "simulation_spec_id": manifest["simulation_spec_id"],
+    }
+    _upsert_registry_entry(
+        conn,
+        typed_id=typed_id,
+        object_class="simulation_run",
+        id_family="execution_run",
+        lifecycle_state="complete",
+        direct_parent_map=direct_parent_map,
+        manifest_version=manifest["simulation_spec_version"],
+        fingerprint_map={"content_hash": manifest["content_hash"]},
+        summary={
+            "canonical_bar_set_id": manifest["canonical_bar_set_id"],
+            "row_count_input": manifest["row_count_input"],
+            "row_count_selected": manifest["row_count_selected"],
+            "decision_count_total": manifest["decision_count_total"],
+            "fill_count_total": manifest["fill_count_total"],
+            "trade_count_total": manifest["trade_count_total"],
+        },
+        runtime={
+            "code_version": manifest["code_version"],
+            "environment_reference": manifest["environment_reference"],
+            "run_started_at": manifest["run_started_at"],
+            "run_completed_at": manifest["run_completed_at"],
+        },
+        timestamp=materialized_at,
+    )
+    _replace_parent_edges(conn, typed_id=typed_id, direct_parent_map=direct_parent_map)
+    _insert_materialization_record(
+        conn,
+        typed_id=typed_id,
+        materialization_state="materialized",
+        storage_references={
+            "manifest_path": manifest_path,
+            "decision_path": decision_path,
+            "order_path": order_path,
+            "fill_path": fill_path,
+            "trade_path": trade_path,
+            "position_path": position_path,
+            "portfolio_path": portfolio_path,
+            "metrics_path": metrics_path,
+        },
+        materialized_at=materialized_at,
+        producer_run_id=typed_id,
+        code_version=manifest["code_version"],
+        environment_reference=manifest["environment_reference"],
+    )
+
+
 def get_registry_entry(conn: sqlite3.Connection, typed_id: str) -> dict[str, Any] | None:
     row = conn.execute(
         """
@@ -857,6 +966,75 @@ def get_registry_entry(conn: sqlite3.Connection, typed_id: str) -> dict[str, Any
 def get_lineage_registry_entry(db_path: str, typed_id: str) -> dict[str, Any] | None:
     with get_connection(db_path) as conn:
         return get_registry_entry(conn, typed_id)
+
+
+def list_registry_entries(
+    conn: sqlite3.Connection,
+    *,
+    object_class: str | None = None,
+    lifecycle_state: str | None = None,
+    limit: int | None = None,
+) -> list[dict[str, Any]]:
+    query = """
+    SELECT
+        typed_id,
+        object_class,
+        id_family,
+        lifecycle_state,
+        direct_parent_map_json,
+        manifest_version,
+        fingerprint_map_json,
+        summary_json,
+        runtime_json,
+        entry_created_at,
+        entry_updated_at
+    FROM registry_entries
+    WHERE 1 = 1
+    """
+    params: list[Any] = []
+    if object_class is not None:
+        query += " AND object_class = ?"
+        params.append(object_class)
+    if lifecycle_state is not None:
+        query += " AND lifecycle_state = ?"
+        params.append(lifecycle_state)
+    query += " ORDER BY typed_id ASC"
+    if limit is not None:
+        query += " LIMIT ?"
+        params.append(limit)
+    rows = conn.execute(query, tuple(params)).fetchall()
+    return [
+        {
+            "typed_id": row["typed_id"],
+            "object_class": row["object_class"],
+            "id_family": row["id_family"],
+            "lifecycle_state": row["lifecycle_state"],
+            "direct_parent_map": json.loads(row["direct_parent_map_json"]),
+            "manifest_version": row["manifest_version"],
+            "fingerprint_map": json.loads(row["fingerprint_map_json"]),
+            "summary": json.loads(row["summary_json"]),
+            "runtime": json.loads(row["runtime_json"]),
+            "entry_created_at": row["entry_created_at"],
+            "entry_updated_at": row["entry_updated_at"],
+        }
+        for row in rows
+    ]
+
+
+def list_lineage_registry_entries(
+    db_path: str,
+    *,
+    object_class: str | None = None,
+    lifecycle_state: str | None = None,
+    limit: int | None = None,
+) -> list[dict[str, Any]]:
+    with get_connection(db_path) as conn:
+        return list_registry_entries(
+            conn,
+            object_class=object_class,
+            lifecycle_state=lifecycle_state,
+            limit=limit,
+        )
 
 
 def list_parent_edges(conn: sqlite3.Connection, child_typed_id: str) -> list[dict[str, str]]:
@@ -1077,6 +1255,8 @@ def _json(payload: dict[str, Any]) -> str:
 __all__ = [
     "get_registry_entry",
     "get_lineage_registry_entry",
+    "list_registry_entries",
+    "list_lineage_registry_entries",
     "list_materialization_records",
     "list_lineage_children",
     "list_lineage_materializations",
@@ -1085,6 +1265,7 @@ __all__ = [
     "register_canonical_bar_set",
     "register_canonical_bar_spec",
     "register_import_run_finished",
+    "register_import_run_materialization",
     "register_import_run_started",
     "register_model_artifact",
     "register_prediction_artifact",
@@ -1092,6 +1273,8 @@ __all__ = [
     "register_prediction_spec",
     "register_raw_market_data_batch",
     "register_rejected_raw_row_log",
+    "register_simulation_run",
+    "register_simulation_spec",
     "register_training_run",
     "register_training_spec",
 ]

@@ -15,9 +15,9 @@ Its job is to prove that `rudedude` can evaluate decision logic downstream of pr
 
 ## Phase Status
 
-Phase 07 is pending activation.
+Phase 07 is active.
 
-This file defines the intended implementation slice, but it does not control the repo until `current_phase.md` points at phase 07.
+This file now controls the repo together with `current_phase.md`, the active task brief, and the active review surface.
 
 ## Phase Goal
 
@@ -63,11 +63,12 @@ This phase is governed by:
 
 ## Question Packet Status
 
-This phase should open a question packet only if one of the following cannot be settled from the active contracts:
+There is no canonical active question packet required at phase activation.
 
-- the first fill model cannot be chosen without silently assuming deployability or live-trading behavior
-- mandatory simulation outputs cannot be chosen without broadening into analytics-platform design
-- replay-market-data lineage cannot be resolved deterministically from prediction parents
+The earlier `prediction_available_ts` blocker was resolved by a narrow phase-06 follow-on:
+
+- active predictions now use `deployability_policy = bar_close_available_at_as_of_ts`
+- emitted `prediction_available_ts = as_of_ts`
 
 Routine uncertainty about the most realistic fill model is not, by itself, a blocker.
 

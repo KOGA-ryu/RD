@@ -15,9 +15,9 @@ Its job is to close remaining lineage and rebuild gaps without redefining upstre
 
 ## Phase Status
 
-Phase 08 is pending activation.
+Phase 08 is active.
 
-This file defines the intended implementation slice, but it does not control the repo until `current_phase.md` points at phase 08.
+This file now defines the active implementation slice because `current_phase.md` points at phase 08.
 
 ## Phase Goal
 

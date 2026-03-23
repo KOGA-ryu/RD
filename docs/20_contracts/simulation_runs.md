@@ -99,7 +99,7 @@ The selected prediction-row identity surface must preserve:
 - `observation_id`
 - `fold_id`
 - `split_name`
-- `symbol`
+- `ticker`
 - `timeframe`
 - `as_of_ts`
 - `prediction_available_ts`

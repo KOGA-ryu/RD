@@ -194,6 +194,17 @@ If deployability policy is declared and cannot be enforced from parent metadata 
 
 If no deployability policy is declared, `prediction_available_ts` may be null and the artifact must not be interpreted as historically deployable by default.
 
+For the first bounded prediction slice, the active deployability policy is:
+
+- `bar_close_available_at_as_of_ts`
+
+Under that policy:
+
+- `prediction_available_ts` must be non-null
+- `prediction_available_ts = as_of_ts`
+
+This is a bounded historical-availability rule, not a trade or fill rule.
+
 ## Ordering And Materialization
 
 Within each `(fold_id, split_name)` partition, rows must be ordered deterministically by:

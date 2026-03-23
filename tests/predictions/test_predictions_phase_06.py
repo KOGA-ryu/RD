@@ -63,7 +63,7 @@ def test_prediction_materializes_expected_run_artifact_and_rows(tmp_path: Path) 
     assert prediction_artifact.row_count_by_fold_and_split == {"fold_000": {"test": 1}}
     assert len(rows) == 1
     assert exact_row is not None
-    assert exact_row.prediction_available_ts is None
+    assert exact_row.prediction_available_ts == exact_row.as_of_ts
     assert exact_row == rows[0]
 
     expected_prediction = _compute_expected_prediction(db_path, model_artifact_id, dataset_build_id, rows[0].observation_id)

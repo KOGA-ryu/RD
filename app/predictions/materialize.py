@@ -206,7 +206,7 @@ def _score_membership(
         "ticker": membership.ticker,
         "timeframe": membership.timeframe,
         "as_of_ts": membership.as_of_ts,
-        "prediction_available_ts": None,
+        "prediction_available_ts": membership.as_of_ts,
         "pred__forward_return_5": canonicalize_prediction_float(prediction_value),
     }
 
@@ -368,4 +368,3 @@ def _utc_now() -> str:
 
 
 __all__ = ["run_prediction"]
-

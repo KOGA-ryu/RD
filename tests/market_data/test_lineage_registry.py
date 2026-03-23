@@ -119,12 +119,17 @@ def test_completed_market_data_run_registers_registry_entries_parent_edges_and_m
         ]
 
         raw_batch_materializations = list_materialization_records(conn, import_run_summary.raw_market_data_batch_id)
+        import_run_materializations = list_materialization_records(conn, import_run_summary.import_run_id)
         canonical_materializations = list_materialization_records(conn, import_run_summary.canonical_bar_set_id)
         rejected_materializations = list_materialization_records(conn, import_run_summary.rejected_raw_row_log_id)
 
         assert len(raw_batch_materializations) == 1
         assert raw_batch_materializations[0]["producer_run_id"] is None
         assert raw_batch_materializations[0]["storage_references"]["manifest_path"].endswith("manifest.json")
+
+        assert len(import_run_materializations) == 1
+        assert import_run_materializations[0]["producer_run_id"] == import_run_summary.import_run_id
+        assert import_run_materializations[0]["storage_references"]["manifest_path"].endswith("manifest.json")
 
         assert len(canonical_materializations) == 1
         assert canonical_materializations[0]["producer_run_id"] == import_run_summary.import_run_id

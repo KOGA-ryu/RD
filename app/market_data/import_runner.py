@@ -22,6 +22,7 @@ from app.market_data.lineage_registry import (
     register_canonical_bar_set,
     register_canonical_bar_spec,
     register_import_run_finished,
+    register_import_run_materialization,
     register_import_run_started,
     register_raw_market_data_batch,
     register_rejected_raw_row_log,
@@ -255,6 +256,12 @@ def run_import(
                 canonical_bar_set_id=canonical_bar_set_artifact["canonical_bar_set_id"],
                 rejected_raw_row_log_id=None if rejected_raw_row_log_artifact is None else rejected_raw_row_log_artifact["rejected_raw_row_log_id"],
                 content_hash=import_run_artifact["content_hash"],
+            )
+            register_import_run_materialization(
+                conn,
+                import_run_id=import_run_artifact["import_run_id"],
+                manifest_path=import_run_artifact["manifest_path"],
+                materialized_at=completed_at,
             )
             conn.commit()
         except Exception as exc:

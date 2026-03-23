@@ -69,7 +69,7 @@ class PredictionSpec:
             "class_ordering_policy": None,
             "postprocessing_policy": "none",
             "missing_input_policy": "fail",
-            "deployability_policy": "none",
+            "deployability_policy": "bar_close_available_at_as_of_ts",
             "determinism_mode": "strict",
             "column_naming_policy": "explicit_flat_prediction_columns",
         }
@@ -91,4 +91,3 @@ __all__ = [
     "get_default_prediction_spec",
     "get_prediction_spec",
 ]
-

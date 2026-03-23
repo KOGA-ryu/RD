@@ -1,0 +1,338 @@
+CREATE TABLE IF NOT EXISTS import_runs (
+    import_batch_id TEXT PRIMARY KEY,
+    source TEXT NOT NULL,
+    timeframe TEXT NOT NULL,
+    input_path TEXT NOT NULL,
+    status TEXT NOT NULL,
+    started_at TEXT NOT NULL,
+    completed_at TEXT,
+    failure_reason TEXT,
+    stage_failed TEXT,
+    files_discovered INTEGER NOT NULL DEFAULT 0,
+    rows_parsed INTEGER NOT NULL DEFAULT 0,
+    rows_valid INTEGER NOT NULL DEFAULT 0,
+    rows_invalid INTEGER NOT NULL DEFAULT 0,
+    rows_inserted INTEGER NOT NULL DEFAULT 0,
+    rows_duplicates_skipped INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS price_bars (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ticker TEXT NOT NULL,
+    timeframe TEXT NOT NULL,
+    ts TEXT NOT NULL,
+    open REAL NOT NULL,
+    high REAL NOT NULL,
+    low REAL NOT NULL,
+    close REAL NOT NULL,
+    volume INTEGER NOT NULL,
+    source TEXT NOT NULL,
+    import_batch_id TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    FOREIGN KEY (import_batch_id) REFERENCES import_runs(import_batch_id)
+);
+
+CREATE TABLE IF NOT EXISTS rejected_rows (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    import_batch_id TEXT NOT NULL,
+    ticker TEXT NOT NULL,
+    file_path TEXT NOT NULL,
+    raw_row_json TEXT NOT NULL,
+    issues_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (import_batch_id) REFERENCES import_runs(import_batch_id)
+);
+
+CREATE TABLE IF NOT EXISTS registry_entries (
+    typed_id TEXT PRIMARY KEY,
+    object_class TEXT NOT NULL,
+    id_family TEXT NOT NULL,
+    lifecycle_state TEXT NOT NULL,
+    direct_parent_map_json TEXT NOT NULL,
+    manifest_version TEXT NOT NULL,
+    fingerprint_map_json TEXT NOT NULL,
+    summary_json TEXT NOT NULL,
+    runtime_json TEXT NOT NULL,
+    entry_created_at TEXT NOT NULL,
+    entry_updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS parent_edges (
+    child_typed_id TEXT NOT NULL,
+    parent_role TEXT NOT NULL,
+    parent_typed_id TEXT NOT NULL,
+    PRIMARY KEY (child_typed_id, parent_role)
+);
+
+CREATE TABLE IF NOT EXISTS materialization_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    typed_id TEXT NOT NULL,
+    materialization_state TEXT NOT NULL,
+    storage_references_json TEXT NOT NULL,
+    materialized_at TEXT NOT NULL,
+    producer_run_id TEXT,
+    code_version TEXT,
+    environment_reference TEXT
+);
+
+CREATE TABLE IF NOT EXISTS feature_rows (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    feature_set_id TEXT NOT NULL,
+    ticker TEXT NOT NULL,
+    timeframe TEXT NOT NULL,
+    as_of_ts TEXT NOT NULL,
+    feature_window_start_ts TEXT NOT NULL,
+    feature_window_end_ts TEXT NOT NULL,
+    feature_spec_id TEXT NOT NULL,
+    feature_spec_version TEXT NOT NULL,
+    close_lag_1 REAL NOT NULL,
+    close_lag_5 REAL NOT NULL,
+    return_1 REAL NOT NULL,
+    return_5 REAL NOT NULL,
+    rolling_mean_5 REAL NOT NULL,
+    rolling_std_5 REAL NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS label_rows (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    label_set_id TEXT NOT NULL,
+    ticker TEXT NOT NULL,
+    timeframe TEXT NOT NULL,
+    as_of_ts TEXT NOT NULL,
+    label_window_start_ts TEXT NOT NULL,
+    label_window_end_ts TEXT NOT NULL,
+    label_spec_id TEXT NOT NULL,
+    label_spec_version TEXT NOT NULL,
+    forward_return_5 REAL NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS dataset_primary_rows (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    dataset_build_id TEXT NOT NULL,
+    observation_id TEXT NOT NULL,
+    ticker TEXT NOT NULL,
+    timeframe TEXT NOT NULL,
+    as_of_ts TEXT NOT NULL,
+    label_window_start_ts TEXT NOT NULL,
+    label_window_end_ts TEXT NOT NULL,
+    f__close_lag_1 REAL NOT NULL,
+    f__close_lag_5 REAL NOT NULL,
+    f__return_1 REAL NOT NULL,
+    f__return_5 REAL NOT NULL,
+    f__rolling_mean_5 REAL NOT NULL,
+    f__rolling_std_5 REAL NOT NULL,
+    y__forward_return_5 REAL NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS dataset_fold_memberships (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    dataset_build_id TEXT NOT NULL,
+    observation_id TEXT NOT NULL,
+    fold_id TEXT NOT NULL,
+    split_name TEXT NOT NULL,
+    ticker TEXT NOT NULL,
+    timeframe TEXT NOT NULL,
+    as_of_ts TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS training_runs (
+    training_run_id TEXT PRIMARY KEY,
+    dataset_build_id TEXT NOT NULL,
+    training_spec_id TEXT NOT NULL,
+    training_spec_version TEXT NOT NULL,
+    executed_fold_list_json TEXT NOT NULL,
+    target_column_list_json TEXT NOT NULL,
+    feature_column_list_json TEXT NOT NULL,
+    sample_weight_column TEXT,
+    group_column TEXT,
+    algorithm_family TEXT NOT NULL,
+    implementation_library TEXT NOT NULL,
+    implementation_version TEXT NOT NULL,
+    fold_execution_mode TEXT NOT NULL,
+    refit_policy TEXT NOT NULL,
+    random_seed_policy TEXT NOT NULL,
+    determinism_mode TEXT NOT NULL,
+    train_transform_chain_json TEXT NOT NULL,
+    selection_metric TEXT NOT NULL,
+    metric_list_json TEXT NOT NULL,
+    row_count_by_fold_and_split_json TEXT NOT NULL,
+    dropped_row_count_by_fold_and_reason_json TEXT NOT NULL,
+    model_artifact_ids_json TEXT NOT NULL,
+    content_hash TEXT NOT NULL,
+    code_version TEXT,
+    environment_reference TEXT,
+    hardware_profile TEXT,
+    run_started_at TEXT NOT NULL,
+    run_completed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS training_metrics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    training_run_id TEXT NOT NULL,
+    fold_id TEXT NOT NULL,
+    split_name TEXT NOT NULL,
+    metric_name TEXT NOT NULL,
+    metric_value REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS model_artifacts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    model_artifact_id TEXT NOT NULL,
+    training_run_id TEXT NOT NULL,
+    dataset_build_id TEXT NOT NULL,
+    training_spec_id TEXT NOT NULL,
+    fold_id TEXT NOT NULL,
+    model_role TEXT NOT NULL,
+    target_column_list_json TEXT NOT NULL,
+    feature_column_list_json TEXT NOT NULL,
+    artifact_format TEXT NOT NULL,
+    artifact_hash TEXT NOT NULL,
+    fitted_transform_chain_json TEXT NOT NULL,
+    selected_hyperparameters_json TEXT NOT NULL,
+    fit_split_names_json TEXT NOT NULL,
+    selection_metric_value REAL,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS prediction_runs (
+    prediction_run_id TEXT PRIMARY KEY,
+    model_artifact_id TEXT NOT NULL,
+    dataset_build_id TEXT NOT NULL,
+    prediction_spec_id TEXT NOT NULL,
+    prediction_spec_version TEXT NOT NULL,
+    selected_fold_list_json TEXT NOT NULL,
+    selected_split_list_json TEXT NOT NULL,
+    feature_column_list_json TEXT NOT NULL,
+    output_column_list_json TEXT NOT NULL,
+    row_count_by_fold_and_split_json TEXT NOT NULL,
+    excluded_membership_count_total INTEGER NOT NULL,
+    excluded_membership_count_by_reason_json TEXT NOT NULL,
+    prediction_artifact_ids_json TEXT NOT NULL,
+    content_hash TEXT NOT NULL,
+    code_version TEXT,
+    environment_reference TEXT,
+    run_started_at TEXT NOT NULL,
+    run_completed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS prediction_artifacts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    prediction_artifact_id TEXT NOT NULL,
+    prediction_run_id TEXT NOT NULL,
+    model_artifact_id TEXT NOT NULL,
+    training_run_id TEXT NOT NULL,
+    dataset_build_id TEXT NOT NULL,
+    prediction_spec_id TEXT NOT NULL,
+    prediction_spec_version TEXT NOT NULL,
+    model_role TEXT NOT NULL,
+    input_membership_selector_json TEXT NOT NULL,
+    feature_column_list_json TEXT NOT NULL,
+    output_column_list_json TEXT NOT NULL,
+    class_ordering TEXT,
+    missing_input_policy TEXT NOT NULL,
+    deployability_policy TEXT NOT NULL,
+    determinism_mode TEXT NOT NULL,
+    row_count_total INTEGER NOT NULL,
+    row_count_by_fold_and_split_json TEXT NOT NULL,
+    excluded_membership_count_total INTEGER NOT NULL,
+    excluded_membership_count_by_reason_json TEXT NOT NULL,
+    content_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS prediction_rows (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    prediction_artifact_id TEXT NOT NULL,
+    prediction_run_id TEXT NOT NULL,
+    model_artifact_id TEXT NOT NULL,
+    training_run_id TEXT NOT NULL,
+    dataset_build_id TEXT NOT NULL,
+    observation_id TEXT NOT NULL,
+    fold_id TEXT NOT NULL,
+    split_name TEXT NOT NULL,
+    ticker TEXT NOT NULL,
+    timeframe TEXT NOT NULL,
+    as_of_ts TEXT NOT NULL,
+    prediction_available_ts TEXT,
+    pred__forward_return_5 REAL NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_price_bars_ticker_timeframe_ts
+ON price_bars (ticker, timeframe, ts);
+
+CREATE INDEX IF NOT EXISTS idx_import_runs_started_at_import_batch_id
+ON import_runs (started_at DESC, import_batch_id DESC);
+
+CREATE INDEX IF NOT EXISTS idx_import_runs_status_started_at_import_batch_id
+ON import_runs (status, started_at DESC, import_batch_id DESC);
+
+CREATE INDEX IF NOT EXISTS idx_rejected_rows_import_batch_id_created_at_id
+ON rejected_rows (import_batch_id, created_at ASC, id ASC);
+
+CREATE INDEX IF NOT EXISTS idx_parent_edges_parent_typed_id_child_typed_id
+ON parent_edges (parent_typed_id, child_typed_id);
+
+CREATE INDEX IF NOT EXISTS idx_materialization_records_typed_id_materialized_at
+ON materialization_records (typed_id, materialized_at DESC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_feature_rows_feature_set_ticker_timeframe_as_of_ts
+ON feature_rows (feature_set_id, ticker, timeframe, as_of_ts);
+
+CREATE INDEX IF NOT EXISTS idx_feature_rows_feature_set_ticker_timeframe_as_of_ts
+ON feature_rows (feature_set_id, ticker, timeframe, as_of_ts ASC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_label_rows_label_set_ticker_timeframe_as_of_ts
+ON label_rows (label_set_id, ticker, timeframe, as_of_ts);
+
+CREATE INDEX IF NOT EXISTS idx_label_rows_label_set_ticker_timeframe_as_of_ts
+ON label_rows (label_set_id, ticker, timeframe, as_of_ts ASC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_dataset_primary_rows_dataset_build_observation
+ON dataset_primary_rows (dataset_build_id, observation_id);
+
+CREATE INDEX IF NOT EXISTS idx_dataset_primary_rows_dataset_build_as_of_ts_ticker
+ON dataset_primary_rows (dataset_build_id, as_of_ts ASC, ticker ASC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_dataset_fold_memberships_dataset_build_observation_fold_split
+ON dataset_fold_memberships (dataset_build_id, observation_id, fold_id, split_name);
+
+CREATE INDEX IF NOT EXISTS idx_dataset_fold_memberships_dataset_build_fold_split
+ON dataset_fold_memberships (dataset_build_id, fold_id, split_name, as_of_ts ASC, ticker ASC);
+
+CREATE INDEX IF NOT EXISTS idx_training_runs_dataset_build_run_completed_at
+ON training_runs (dataset_build_id, run_completed_at DESC, training_run_id DESC);
+
+CREATE INDEX IF NOT EXISTS idx_training_runs_training_spec_run_completed_at
+ON training_runs (training_spec_id, run_completed_at DESC, training_run_id DESC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_training_metrics_run_fold_split_name
+ON training_metrics (training_run_id, fold_id, split_name, metric_name);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_model_artifacts_model_artifact_id
+ON model_artifacts (model_artifact_id);
+
+CREATE INDEX IF NOT EXISTS idx_model_artifacts_training_run_id
+ON model_artifacts (training_run_id, created_at DESC, model_artifact_id DESC);
+
+CREATE INDEX IF NOT EXISTS idx_prediction_runs_model_artifact_run_completed_at
+ON prediction_runs (model_artifact_id, run_completed_at DESC, prediction_run_id DESC);
+
+CREATE INDEX IF NOT EXISTS idx_prediction_runs_prediction_spec_run_completed_at
+ON prediction_runs (prediction_spec_id, run_completed_at DESC, prediction_run_id DESC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_prediction_artifacts_prediction_artifact_id
+ON prediction_artifacts (prediction_artifact_id);
+
+CREATE INDEX IF NOT EXISTS idx_prediction_artifacts_prediction_run_id
+ON prediction_artifacts (prediction_run_id, created_at DESC, prediction_artifact_id DESC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_prediction_rows_artifact_membership_key
+ON prediction_rows (prediction_artifact_id, observation_id, fold_id, split_name);
+
+CREATE INDEX IF NOT EXISTS idx_prediction_rows_artifact_fold_split_as_of_ts
+ON prediction_rows (prediction_artifact_id, fold_id, split_name, as_of_ts ASC, ticker ASC, observation_id ASC);

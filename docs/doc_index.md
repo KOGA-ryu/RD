@@ -1,0 +1,268 @@
+- status: active
+- canonical_for: doc_index
+- supersedes: none
+- superseded_by: none
+- last_updated: 2026-03-23
+- owner: shared
+
+# Doc Index
+
+## Purpose
+
+This file is the repo entry point for humans and agents.
+
+It answers four questions:
+
+- what to read first
+- which docs are canonical for each subject
+- where active work is happening now
+- where historical material lives so it does not interfere with active work
+
+If two docs disagree, follow the canonical document listed here for that subject and treat the other doc as stale until reviewed.
+
+## First-Pass Reading Order
+
+### Project identity and active execution
+
+1. [../README.md](../README.md)
+2. [../endgame.md](../endgame.md)
+3. [../current_phase.md](../current_phase.md)
+4. [30_build_phases/phase_06_predictions.md](30_build_phases/phase_06_predictions.md)
+5. [40_task_briefs/active/task_phase_06_predictions.md](40_task_briefs/active/task_phase_06_predictions.md)
+6. [60_reviews/active/review_phase_06_predictions.md](60_reviews/active/review_phase_06_predictions.md)
+7. [00_mission/project_brief.md](00_mission/project_brief.md)
+8. [00_mission/end_state.md](00_mission/end_state.md)
+9. [00_mission/success_criteria.md](00_mission/success_criteria.md)
+10. [70_decisions/adr_0001_ml_first_project_center.md](70_decisions/adr_0001_ml_first_project_center.md)
+
+### Architecture spine
+
+11. [10_architecture/system_overview.md](10_architecture/system_overview.md)
+12. [10_architecture/artifact_lineage.md](10_architecture/artifact_lineage.md)
+13. [10_architecture/data_flow.md](10_architecture/data_flow.md)
+14. [10_architecture/module_responsibilities.md](10_architecture/module_responsibilities.md)
+15. [10_architecture/storage_strategy.md](10_architecture/storage_strategy.md)
+16. [10_architecture/hot_paths_vs_orchestration.md](10_architecture/hot_paths_vs_orchestration.md)
+
+### Market-data foundation contracts
+
+17. [20_contracts/raw_market_data_batch.md](20_contracts/raw_market_data_batch.md)
+18. [20_contracts/canonical_bar_spec.md](20_contracts/canonical_bar_spec.md)
+19. [20_contracts/import_run.md](20_contracts/import_run.md)
+20. [20_contracts/rejected_raw_row_log.md](20_contracts/rejected_raw_row_log.md)
+21. [20_contracts/canonical_bars.md](20_contracts/canonical_bars.md)
+22. [20_contracts/market_data_invariants.md](20_contracts/market_data_invariants.md)
+
+### Reusable ML definition and artifact contracts
+
+23. [20_contracts/feature_spec.md](20_contracts/feature_spec.md)
+24. [20_contracts/feature_store.md](20_contracts/feature_store.md)
+25. [20_contracts/label_spec.md](20_contracts/label_spec.md)
+26. [20_contracts/label_store.md](20_contracts/label_store.md)
+27. [20_contracts/dataset_spec.md](20_contracts/dataset_spec.md)
+28. [20_contracts/split_config.md](20_contracts/split_config.md)
+29. [20_contracts/dataset_builder.md](20_contracts/dataset_builder.md)
+30. [20_contracts/training_spec.md](20_contracts/training_spec.md)
+31. [20_contracts/training_runs.md](20_contracts/training_runs.md)
+32. [20_contracts/prediction_spec.md](20_contracts/prediction_spec.md)
+33. [20_contracts/prediction_artifacts.md](20_contracts/prediction_artifacts.md)
+34. [20_contracts/simulation_spec.md](20_contracts/simulation_spec.md)
+35. [20_contracts/simulation_runs.md](20_contracts/simulation_runs.md)
+
+### Identity and registry contracts
+
+36. [20_contracts/typed_ids.md](20_contracts/typed_ids.md)
+37. [20_contracts/lineage_registry.md](20_contracts/lineage_registry.md)
+
+### Repo operation
+
+38. [../repo_map.md](../repo_map.md)
+39. [../method.md](../method.md)
+40. [../roadmap.md](../roadmap.md)
+41. [repo_hygiene.md](repo_hygiene.md)
+
+## Canonical Docs By Subject
+
+### Project meaning
+
+- repo endgame: [../endgame.md](../endgame.md)
+- project brief: [00_mission/project_brief.md](00_mission/project_brief.md)
+- end-state expansion: [00_mission/end_state.md](00_mission/end_state.md)
+- success criteria: [00_mission/success_criteria.md](00_mission/success_criteria.md)
+- project center ADR: [70_decisions/adr_0001_ml_first_project_center.md](70_decisions/adr_0001_ml_first_project_center.md)
+
+### Current execution
+
+- active slice: [../current_phase.md](../current_phase.md)
+- active phase definition: [30_build_phases/phase_06_predictions.md](30_build_phases/phase_06_predictions.md)
+- active task brief: [40_task_briefs/active/task_phase_06_predictions.md](40_task_briefs/active/task_phase_06_predictions.md)
+- active review: [60_reviews/active/review_phase_06_predictions.md](60_reviews/active/review_phase_06_predictions.md)
+- active question packets: [50_question_packets/active/](50_question_packets/active/)
+- build phases: [30_build_phases/](30_build_phases/)
+
+### Architecture
+
+- system overview: [10_architecture/system_overview.md](10_architecture/system_overview.md)
+- lineage spine: [10_architecture/artifact_lineage.md](10_architecture/artifact_lineage.md)
+- stage data flow: [10_architecture/data_flow.md](10_architecture/data_flow.md)
+- module responsibilities: [10_architecture/module_responsibilities.md](10_architecture/module_responsibilities.md)
+- storage strategy: [10_architecture/storage_strategy.md](10_architecture/storage_strategy.md)
+- hot paths vs orchestration: [10_architecture/hot_paths_vs_orchestration.md](10_architecture/hot_paths_vs_orchestration.md)
+
+### Market-data foundation contracts
+
+- raw market data batch: [20_contracts/raw_market_data_batch.md](20_contracts/raw_market_data_batch.md)
+- canonical bar spec: [20_contracts/canonical_bar_spec.md](20_contracts/canonical_bar_spec.md)
+- import run: [20_contracts/import_run.md](20_contracts/import_run.md)
+- rejected raw row log: [20_contracts/rejected_raw_row_log.md](20_contracts/rejected_raw_row_log.md)
+- canonical bars: [20_contracts/canonical_bars.md](20_contracts/canonical_bars.md)
+- market data invariants: [20_contracts/market_data_invariants.md](20_contracts/market_data_invariants.md)
+
+### Reusable ML definition contracts
+
+- feature spec: [20_contracts/feature_spec.md](20_contracts/feature_spec.md)
+- label spec: [20_contracts/label_spec.md](20_contracts/label_spec.md)
+- dataset spec: [20_contracts/dataset_spec.md](20_contracts/dataset_spec.md)
+- split config: [20_contracts/split_config.md](20_contracts/split_config.md)
+- training spec: [20_contracts/training_spec.md](20_contracts/training_spec.md)
+- prediction spec: [20_contracts/prediction_spec.md](20_contracts/prediction_spec.md)
+- simulation spec: [20_contracts/simulation_spec.md](20_contracts/simulation_spec.md)
+
+### Reusable ML artifact and run contracts
+
+- feature store: [20_contracts/feature_store.md](20_contracts/feature_store.md)
+- label store: [20_contracts/label_store.md](20_contracts/label_store.md)
+- dataset builder: [20_contracts/dataset_builder.md](20_contracts/dataset_builder.md)
+- training runs: [20_contracts/training_runs.md](20_contracts/training_runs.md)
+- prediction artifacts: [20_contracts/prediction_artifacts.md](20_contracts/prediction_artifacts.md)
+- simulation runs: [20_contracts/simulation_runs.md](20_contracts/simulation_runs.md)
+
+### Identity and registry
+
+- typed IDs: [20_contracts/typed_ids.md](20_contracts/typed_ids.md)
+- lineage registry: [20_contracts/lineage_registry.md](20_contracts/lineage_registry.md)
+
+### Repo operation
+
+- repo map: [../repo_map.md](../repo_map.md)
+- working method: [../method.md](../method.md)
+- roadmap: [../roadmap.md](../roadmap.md)
+- repo hygiene: [repo_hygiene.md](repo_hygiene.md)
+
+## What To Read For Specific Questions
+
+### “What are we building?”
+
+Read in this order:
+
+1. [../endgame.md](../endgame.md)
+2. [00_mission/project_brief.md](00_mission/project_brief.md)
+3. [70_decisions/adr_0001_ml_first_project_center.md](70_decisions/adr_0001_ml_first_project_center.md)
+
+### “What is active right now?”
+
+Read in this order:
+
+1. [../current_phase.md](../current_phase.md)
+2. [30_build_phases/phase_06_predictions.md](30_build_phases/phase_06_predictions.md)
+3. [40_task_briefs/active/task_phase_06_predictions.md](40_task_briefs/active/task_phase_06_predictions.md)
+4. [60_reviews/active/review_phase_06_predictions.md](60_reviews/active/review_phase_06_predictions.md)
+
+### “How does raw market-data ingestion work?”
+
+Read in this order:
+
+1. [20_contracts/raw_market_data_batch.md](20_contracts/raw_market_data_batch.md)
+2. [20_contracts/canonical_bar_spec.md](20_contracts/canonical_bar_spec.md)
+3. [20_contracts/import_run.md](20_contracts/import_run.md)
+4. [20_contracts/rejected_raw_row_log.md](20_contracts/rejected_raw_row_log.md)
+5. [20_contracts/canonical_bars.md](20_contracts/canonical_bars.md)
+6. [20_contracts/market_data_invariants.md](20_contracts/market_data_invariants.md)
+
+### “How do features, labels, and datasets fit together?”
+
+Read in this order:
+
+1. [20_contracts/feature_spec.md](20_contracts/feature_spec.md)
+2. [20_contracts/feature_store.md](20_contracts/feature_store.md)
+3. [20_contracts/label_spec.md](20_contracts/label_spec.md)
+4. [20_contracts/label_store.md](20_contracts/label_store.md)
+5. [20_contracts/dataset_spec.md](20_contracts/dataset_spec.md)
+6. [20_contracts/split_config.md](20_contracts/split_config.md)
+7. [20_contracts/dataset_builder.md](20_contracts/dataset_builder.md)
+
+### “How do training, scoring, and simulation fit together?”
+
+Read in this order:
+
+1. [20_contracts/training_spec.md](20_contracts/training_spec.md)
+2. [20_contracts/training_runs.md](20_contracts/training_runs.md)
+3. [20_contracts/prediction_spec.md](20_contracts/prediction_spec.md)
+4. [20_contracts/prediction_artifacts.md](20_contracts/prediction_artifacts.md)
+5. [20_contracts/simulation_spec.md](20_contracts/simulation_spec.md)
+6. [20_contracts/simulation_runs.md](20_contracts/simulation_runs.md)
+7. [10_architecture/artifact_lineage.md](10_architecture/artifact_lineage.md)
+
+### “How do IDs and lineage work?”
+
+Read in this order:
+
+1. [20_contracts/typed_ids.md](20_contracts/typed_ids.md)
+2. [20_contracts/lineage_registry.md](20_contracts/lineage_registry.md)
+3. [10_architecture/artifact_lineage.md](10_architecture/artifact_lineage.md)
+
+### “Where should unresolved design questions go?”
+
+Use [50_question_packets/active/](50_question_packets/active/) and keep the packet aligned with [templates/question_packet_template.md](templates/question_packet_template.md).
+
+### “Where do I review what just changed?”
+
+Start with [60_reviews/active/](60_reviews/active/), then move to accepted review history if needed.
+
+## Conflict Resolution Order
+
+Use this order when documents appear to disagree.
+
+1. `endgame.md` decides finished-state project meaning.
+2. ADRs decide durable architecture choices already accepted.
+3. contract docs in `20_contracts/` decide definition, artifact, run, identity, and registry semantics.
+4. architecture docs in `10_architecture/` decide system structure, stage interpretation, and data-flow shape.
+5. `current_phase.md` and the active phase doc decide what is in scope now.
+6. task briefs, question packets, and reviews support execution but do not override canonical contracts.
+7. archived or superseded docs never override active canonical docs.
+
+## Active Work Surfaces
+
+- current phase: [../current_phase.md](../current_phase.md)
+- last completed phase definition: [30_build_phases/phase_05_training.md](30_build_phases/phase_05_training.md)
+- last completed task brief: [40_task_briefs/completed/task_phase_05_training.md](40_task_briefs/completed/task_phase_05_training.md)
+- active question packets: [50_question_packets/active/](50_question_packets/active/)
+- active reviews: [60_reviews/active/](60_reviews/active/)
+- build phases: [30_build_phases/](30_build_phases/)
+- decisions: [70_decisions/](70_decisions/)
+- glossary: [80_glossary/terms.md](80_glossary/terms.md)
+
+## Historical And Archive Surfaces
+
+These are reference-only unless a live doc explicitly sends you here.
+
+- completed task briefs: [40_task_briefs/completed/](40_task_briefs/completed/)
+- superseded task briefs: [40_task_briefs/superseded/](40_task_briefs/superseded/)
+- resolved question packets: [50_question_packets/resolved/](50_question_packets/resolved/)
+- superseded question packets: [50_question_packets/superseded/](50_question_packets/superseded/)
+- accepted reviews: [60_reviews/accepted/](60_reviews/accepted/)
+- archived reviews: [60_reviews/archived/](60_reviews/archived/)
+- archive root: [90_archive/](90_archive/)
+
+## Maintenance Rule
+
+Whenever a canonical doc changes, this index must be updated in the same slice if:
+
+- the reading order changes
+- a canonical location changes
+- phase activation changes the active control surfaces
+- a new first-class definition, artifact, run, identity, or registry contract is added
+- an active work surface moves
+- a historical path becomes the new home for material that was previously active
+
+If this file falls behind, both human readers and coding agents will start from the wrong place.

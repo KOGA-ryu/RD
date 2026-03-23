@@ -1,0 +1,188 @@
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from app.label_store.artifact_models import LabelRow, LabelSetSummary
+from app.label_store.ids import build_label_set_id, label_set_content_hash_from_id
+from app.label_store.label_spec import get_label_spec
+from app.market_data.ids import sha256_json
+
+
+def get_label_store_artifact_root(db_path: str) -> Path:
+    return Path(db_path).resolve().parent / "label_store_artifacts"
+
+
+def get_label_set_manifest(db_path: str, label_set_id: str) -> dict[str, Any]:
+    content_hash = label_set_content_hash_from_id(label_set_id)
+    return _read_json(get_label_store_artifact_root(db_path) / "label_sets" / content_hash / "manifest.json")
+
+
+def get_label_set_summary(db_path: str, label_set_id: str) -> LabelSetSummary:
+    manifest = get_label_set_manifest(db_path, label_set_id)
+    label_spec = get_label_spec(manifest["label_spec_id"])
+    return LabelSetSummary(
+        label_set_id=manifest["label_set_id"],
+        label_spec_id=manifest["label_spec_id"],
+        label_spec=label_spec,
+        canonical_bar_set_id=manifest["canonical_bar_set_id"],
+        timeframe=manifest["timeframe"],
+        label_column_list=tuple(manifest["label_column_list"]),
+        source_observation_count=manifest["source_observation_count"],
+        emitted_row_count=manifest["emitted_row_count"],
+        excluded_row_count_total=manifest["excluded_row_count_total"],
+        excluded_row_count_by_reason=manifest["excluded_row_count_by_reason"],
+        null_count_by_label=manifest["null_count_by_label"],
+        content_hash=manifest["content_hash"],
+    )
+
+
+def list_label_set_artifact_rows(db_path: str, label_set_id: str) -> list[LabelRow]:
+    return [
+        LabelRow(
+            label_set_id=row_payload["label_set_id"],
+            ticker=row_payload["ticker"],
+            timeframe=row_payload["timeframe"],
+            as_of_ts=row_payload["as_of_ts"],
+            label_window_start_ts=row_payload["label_window_start_ts"],
+            label_window_end_ts=row_payload["label_window_end_ts"],
+            label_spec_id=row_payload["label_spec_id"],
+            label_spec_version=row_payload["label_spec_version"],
+            forward_return_5=float(row_payload["forward_return_5"]),
+        )
+        for row_payload in _list_label_set_row_payloads(db_path, label_set_id)
+    ]
+
+
+def _list_label_set_row_payloads(db_path: str, label_set_id: str) -> list[dict[str, Any]]:
+    content_hash = label_set_content_hash_from_id(label_set_id)
+    rows_path = get_label_store_artifact_root(db_path) / "label_sets" / content_hash / "rows.jsonl"
+    return _read_jsonl(rows_path)
+
+
+def write_label_set_artifact(
+    *,
+    db_path: str,
+    canonical_bar_set_id: str,
+    label_spec_id: str,
+    label_spec_version: str,
+    timeframe: str,
+    label_column_list: list[str],
+    anchor_convention: str,
+    horizon_descriptor: dict[str, object],
+    resolution_policy: str,
+    incomplete_horizon_policy: str,
+    missing_input_policy: str,
+    source_observation_count: int,
+    emitted_row_count: int,
+    excluded_row_count_total: int,
+    excluded_row_count_by_reason: dict[str, int],
+    null_count_by_label: dict[str, int],
+    semantic_row_payloads: list[dict[str, str]],
+) -> dict[str, Any]:
+    created_at = _utc_now()
+    manifest = {
+        "artifact_type": "label_set",
+        "label_spec_id": label_spec_id,
+        "label_spec_version": label_spec_version,
+        "canonical_bar_set_id": canonical_bar_set_id,
+        "timeframe": timeframe,
+        "label_column_list": label_column_list,
+        "anchor_convention": anchor_convention,
+        "horizon_descriptor": horizon_descriptor,
+        "resolution_policy": resolution_policy,
+        "incomplete_horizon_policy": incomplete_horizon_policy,
+        "missing_input_policy": missing_input_policy,
+        "source_observation_count": source_observation_count,
+        "emitted_row_count": emitted_row_count,
+        "excluded_row_count_total": excluded_row_count_total,
+        "excluded_row_count_by_reason": excluded_row_count_by_reason,
+        "null_count_by_label": null_count_by_label,
+        "created_at": created_at,
+        "code_version": None,
+        "environment_reference": None,
+        "build_started_at": created_at,
+        "build_completed_at": created_at,
+    }
+    manifest["content_hash"] = sha256_json(
+        {
+            "artifact_type": manifest["artifact_type"],
+            "label_spec_id": label_spec_id,
+            "canonical_bar_set_id": canonical_bar_set_id,
+            "timeframe": timeframe,
+            "label_column_list": label_column_list,
+            "anchor_convention": anchor_convention,
+            "horizon_descriptor": horizon_descriptor,
+            "resolution_policy": resolution_policy,
+            "incomplete_horizon_policy": incomplete_horizon_policy,
+            "missing_input_policy": missing_input_policy,
+            "source_observation_count": source_observation_count,
+            "emitted_row_count": emitted_row_count,
+            "excluded_row_count_total": excluded_row_count_total,
+            "excluded_row_count_by_reason": excluded_row_count_by_reason,
+            "null_count_by_label": null_count_by_label,
+            "rows": semantic_row_payloads,
+        }
+    )
+    manifest["label_set_id"] = build_label_set_id(manifest["content_hash"])
+
+    stored_rows = [{"label_set_id": manifest["label_set_id"], **row_payload} for row_payload in semantic_row_payloads]
+    artifact_dir = get_label_store_artifact_root(db_path) / "label_sets" / manifest["content_hash"]
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = artifact_dir / "manifest.json"
+    rows_path = artifact_dir / "rows.jsonl"
+
+    if not manifest_path.exists():
+        _write_json(manifest_path, manifest)
+    else:
+        manifest = _read_json(manifest_path)
+
+    if not rows_path.exists():
+        _write_jsonl(rows_path, stored_rows)
+    else:
+        stored_rows = _read_jsonl(rows_path)
+
+    return {
+        "manifest": manifest,
+        "label_set_id": manifest["label_set_id"],
+        "content_hash": manifest["content_hash"],
+        "artifact_dir": str(artifact_dir),
+        "manifest_path": str(manifest_path),
+        "rows_path": str(rows_path),
+        "stored_rows": stored_rows,
+    }
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _read_jsonl(path: Path) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line:
+            rows.append(json.loads(line))
+    return rows
+
+
+def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
+    path.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in rows), encoding="utf-8")
+
+
+def _utc_now() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+__all__ = [
+    "get_label_set_manifest",
+    "get_label_set_summary",
+    "get_label_store_artifact_root",
+    "list_label_set_artifact_rows",
+    "write_label_set_artifact",
+]

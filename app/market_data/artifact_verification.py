@@ -34,6 +34,14 @@ def verify_completed_market_data_run_view(
     if import_run is None:
         return None
 
+    import_run_manifest_path = get_artifact_root(db_path) / "import_runs" / import_batch_id / "manifest.json"
+    if not import_run_manifest_path.exists():
+        return MarketDataRunVerification(
+            import_batch_id=import_batch_id,
+            ok=False,
+            issues=("missing root import_run manifest",),
+        )
+
     missing_link_issues = collect_missing_linked_artifact_issues(
         db_path,
         import_batch_id,

@@ -796,6 +796,40 @@ def test_verify_completed_market_data_run_view_detects_missing_linked_artifact_f
     assert "import run manifest points to missing canonical_bar_set artifact" in verification.issues
 
 
+def test_verify_completed_market_data_run_view_detects_missing_root_import_run_manifest(tmp_path: Path) -> None:
+    input_dir = tmp_path / "input"
+    input_dir.mkdir()
+    fixture_path = Path("tests/fixtures/valid_daily.csv")
+    shutil.copy(fixture_path, input_dir / fixture_path.name)
+
+    db_path = tmp_path / "stock_data.sqlite3"
+    run_import(
+        input_dir=str(input_dir),
+        db_path=str(db_path),
+        schema_path="app/db/schema.sql",
+        import_batch_id="test-market-data-run-verify-missing-root-001",
+    )
+
+    import_run_manifest_path = (
+        tmp_path
+        / "market_data_artifacts"
+        / "import_runs"
+        / "test-market-data-run-verify-missing-root-001"
+        / "manifest.json"
+    )
+    import_run_manifest_path.unlink()
+
+    verification = verify_completed_market_data_run_view(
+        str(db_path),
+        "test-market-data-run-verify-missing-root-001",
+    )
+
+    assert verification is not None
+    assert verification.ok is False
+    assert verification.import_batch_id == "test-market-data-run-verify-missing-root-001"
+    assert verification.issues == ("missing root import_run manifest",)
+
+
 def test_verify_completed_market_data_runs_reports_missing_linked_artifact_without_crashing(tmp_path: Path) -> None:
     first_input_dir = tmp_path / "first"
     first_input_dir.mkdir()
@@ -848,6 +882,54 @@ def test_verify_completed_market_data_runs_reports_missing_linked_artifact_witho
         "import run manifest points to missing canonical_bar_set artifact"
         in verification_batch.verifications[1].issues
     )
+
+
+def test_verify_completed_market_data_runs_includes_completed_run_with_missing_root_import_run_manifest(
+    tmp_path: Path,
+) -> None:
+    first_input_dir = tmp_path / "first"
+    first_input_dir.mkdir()
+    second_input_dir = tmp_path / "second"
+    second_input_dir.mkdir()
+
+    fixture_path = Path("tests/fixtures/valid_daily.csv")
+    shutil.copy(fixture_path, first_input_dir / "first_valid_daily.csv")
+    shutil.copy(fixture_path, second_input_dir / "second_valid_daily.csv")
+
+    db_path = tmp_path / "stock_data.sqlite3"
+    run_import(
+        input_dir=str(first_input_dir),
+        db_path=str(db_path),
+        schema_path="app/db/schema.sql",
+        import_batch_id="test-market-data-run-batch-missing-root-001",
+    )
+    run_import(
+        input_dir=str(second_input_dir),
+        db_path=str(db_path),
+        schema_path="app/db/schema.sql",
+        import_batch_id="test-market-data-run-batch-missing-root-002",
+    )
+
+    broken_manifest_path = (
+        tmp_path
+        / "market_data_artifacts"
+        / "import_runs"
+        / "test-market-data-run-batch-missing-root-001"
+        / "manifest.json"
+    )
+    broken_manifest_path.unlink()
+
+    verification_batch = verify_completed_market_data_runs(str(db_path))
+
+    assert verification_batch.run_count_checked == 2
+    assert verification_batch.ok is False
+    assert [verification.import_batch_id for verification in verification_batch.verifications] == [
+        "test-market-data-run-batch-missing-root-002",
+        "test-market-data-run-batch-missing-root-001",
+    ]
+    assert verification_batch.verifications[0].ok is True
+    assert verification_batch.verifications[1].ok is False
+    assert verification_batch.verifications[1].issues == ("missing root import_run manifest",)
 
 
 def test_verify_completed_market_data_runs_limit_includes_broken_most_recent_completed_run(tmp_path: Path) -> None:

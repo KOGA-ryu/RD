@@ -9,11 +9,12 @@
 
 ## Active Slice
 
-`no active build phase`
+`post-phase hardening: missing root import_run manifest verification`
 
 - last completed phase doc: [docs/30_build_phases/phase_08_lineage_and_registry.md](docs/30_build_phases/phase_08_lineage_and_registry.md)
 - last completed task brief: [docs/40_task_briefs/completed/task_phase_08_lineage_and_registry.md](docs/40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
 - accepted review: [docs/60_reviews/accepted/review_phase_08_lineage_and_registry.md](docs/60_reviews/accepted/review_phase_08_lineage_and_registry.md)
+- active hardening task brief: [docs/40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md](docs/40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md)
 
 ## Activation Status
 
@@ -38,8 +39,12 @@ The repo’s staged build-phase sequence is now complete:
 - simulation
 - lineage and registry completion
 
-There is no active build phase at this moment.
-The active control posture is now post-phase project hardening and endgame review, not another numbered build slice.
+There is no active numbered build phase at this moment.
+The active control posture is now post-phase project hardening and endgame review.
+
+The currently activated hardening slice is:
+
+- missing root `import_run` manifest verification
 
 ### Question Packet Status
 
@@ -58,7 +63,7 @@ At this point the objective is to:
 
 - preserve the accepted build-phase history cleanly
 - keep the control surfaces honest about there being no active numbered build slice
-- prepare any later hardening or endgame review work without pretending it is another unresolved phase
+- execute narrowly activated hardening work without pretending it is another unresolved numbered phase
 
 ## Why There Is No Active Build Phase
 
@@ -89,6 +94,7 @@ Primary implementation surfaces should remain stable unless a real post-acceptan
 Control and support surfaces may also move when needed to keep implementation aligned:
 
 - `current_phase.md`
+- `docs/40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md`
 - `docs/30_build_phases/phase_08_lineage_and_registry.md`
 - `docs/40_task_briefs/completed/task_phase_08_lineage_and_registry.md`
 - `docs/60_reviews/accepted/review_phase_08_lineage_and_registry.md`

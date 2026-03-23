@@ -27,13 +27,14 @@ If two docs disagree, follow the canonical document listed here for that subject
 1. [../README.md](../README.md)
 2. [../endgame.md](../endgame.md)
 3. [../current_phase.md](../current_phase.md)
-4. [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
-5. [40_task_briefs/completed/task_phase_08_lineage_and_registry.md](40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
-6. [60_reviews/accepted/review_phase_08_lineage_and_registry.md](60_reviews/accepted/review_phase_08_lineage_and_registry.md)
-7. [00_mission/project_brief.md](00_mission/project_brief.md)
-8. [00_mission/end_state.md](00_mission/end_state.md)
-9. [00_mission/success_criteria.md](00_mission/success_criteria.md)
-10. [70_decisions/adr_0001_ml_first_project_center.md](70_decisions/adr_0001_ml_first_project_center.md)
+4. [40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md](40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md)
+5. [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
+6. [40_task_briefs/completed/task_phase_08_lineage_and_registry.md](40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
+7. [60_reviews/accepted/review_phase_08_lineage_and_registry.md](60_reviews/accepted/review_phase_08_lineage_and_registry.md)
+8. [00_mission/project_brief.md](00_mission/project_brief.md)
+9. [00_mission/end_state.md](00_mission/end_state.md)
+10. [00_mission/success_criteria.md](00_mission/success_criteria.md)
+11. [70_decisions/adr_0001_ml_first_project_center.md](70_decisions/adr_0001_ml_first_project_center.md)
 
 ### Architecture spine
 
@@ -164,8 +165,8 @@ Read in this order:
 Read in this order:
 
 1. [../current_phase.md](../current_phase.md)
-2. [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
-3. [40_task_briefs/completed/task_phase_08_lineage_and_registry.md](40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
+2. [40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md](40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md)
+3. [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
 4. [60_reviews/accepted/review_phase_08_lineage_and_registry.md](60_reviews/accepted/review_phase_08_lineage_and_registry.md)
 
 ### “How does raw market-data ingestion work?”
@@ -238,6 +239,7 @@ Use this order when documents appear to disagree.
 ## Active Work Surfaces
 
 - current control state: [../current_phase.md](../current_phase.md)
+- active hardening task brief: [40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md](40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md)
 - last completed phase definition: [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
 - last completed task brief: [40_task_briefs/completed/task_phase_08_lineage_and_registry.md](40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
 - accepted review: [60_reviews/accepted/review_phase_08_lineage_and_registry.md](60_reviews/accepted/review_phase_08_lineage_and_registry.md)

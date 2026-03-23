@@ -2,7 +2,7 @@
 - canonical_for: repo_entry
 - supersedes: none
 - superseded_by: none
-- last_updated: 2026-03-22
+- last_updated: 2026-03-23
 - owner: shared
 
 # rudedude
@@ -35,9 +35,10 @@ Read in this order:
 
 ## Current Status
 
-- active phase: [docs/30_build_phases/phase_01_market_data.md](docs/30_build_phases/phase_01_market_data.md)
-- active task brief: [docs/40_task_briefs/active/task_phase_01_market_data.md](docs/40_task_briefs/active/task_phase_01_market_data.md)
-- active review: [docs/60_reviews/active/review_phase_01_market_data.md](docs/60_reviews/active/review_phase_01_market_data.md)
+- no active numbered build phase
+- latest accepted phase: [docs/30_build_phases/phase_08_lineage_and_registry.md](docs/30_build_phases/phase_08_lineage_and_registry.md)
+- latest completed task brief: [docs/40_task_briefs/completed/task_phase_08_lineage_and_registry.md](docs/40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
+- latest accepted review: [docs/60_reviews/accepted/review_phase_08_lineage_and_registry.md](docs/60_reviews/accepted/review_phase_08_lineage_and_registry.md)
 
 ## Fast Paths
 
@@ -69,4 +70,3 @@ Read in this order:
 If two docs appear to disagree, start with [docs/doc_index.md](docs/doc_index.md) and follow the canonical file for that subject.
 
 The README is an entrypoint, not the final authority for detailed semantics.
-# rudedude

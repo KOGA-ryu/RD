@@ -217,7 +217,11 @@ Use [50_question_packets/active/](50_question_packets/active/) and keep the pack
 
 ### “Where do I review what just changed?”
 
-Start with [60_reviews/active/](60_reviews/active/), then move to accepted review history if needed.
+If there is an active implementation slice, start with [60_reviews/active/](60_reviews/active/).
+
+If there is no active build phase, start with accepted review history:
+
+- [60_reviews/accepted/](60_reviews/accepted/)
 
 ## Conflict Resolution Order
 

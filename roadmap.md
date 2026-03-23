@@ -2,7 +2,7 @@
 - canonical_for: roadmap
 - supersedes: none
 - superseded_by: none
-- last_updated: 2026-03-22
+- last_updated: 2026-03-23
 - owner: shared
 
 # Roadmap
@@ -25,22 +25,22 @@ It is a sequencing and status document, not a mission doc, architecture doc, or 
 
 Phase 00 established the repo’s control plane, hardened the core contract layer, aligned the architecture layer, and prepared the repo to begin bounded code-bearing work.
 
-### Active
+### Completed Build Sequence
 
-- `phase 01`: market data foundation
-  - phase doc: [docs/30_build_phases/phase_01_market_data.md](docs/30_build_phases/phase_01_market_data.md)
-  - active task brief: [docs/40_task_briefs/active/task_phase_01_market_data.md](docs/40_task_briefs/active/task_phase_01_market_data.md)
-  - active review: [docs/60_reviews/active/review_phase_01_market_data.md](docs/60_reviews/active/review_phase_01_market_data.md)
+1. [phase_01_market_data.md](docs/30_build_phases/phase_01_market_data.md)
+2. [phase_02_features.md](docs/30_build_phases/phase_02_features.md)
+3. [phase_03_labels.md](docs/30_build_phases/phase_03_labels.md)
+4. [phase_04_datasets.md](docs/30_build_phases/phase_04_datasets.md)
+5. [phase_05_training.md](docs/30_build_phases/phase_05_training.md)
+6. [phase_06_predictions.md](docs/30_build_phases/phase_06_predictions.md)
+7. [phase_07_simulation.md](docs/30_build_phases/phase_07_simulation.md)
+8. [phase_08_lineage_and_registry.md](docs/30_build_phases/phase_08_lineage_and_registry.md)
 
-### Queued
+### Current Control State
 
-1. [phase_02_features.md](docs/30_build_phases/phase_02_features.md)
-2. [phase_03_labels.md](docs/30_build_phases/phase_03_labels.md)
-3. [phase_04_datasets.md](docs/30_build_phases/phase_04_datasets.md)
-4. [phase_05_training.md](docs/30_build_phases/phase_05_training.md)
-5. [phase_06_predictions.md](docs/30_build_phases/phase_06_predictions.md)
-6. [phase_07_simulation.md](docs/30_build_phases/phase_07_simulation.md)
-7. [phase_08_lineage_and_registry.md](docs/30_build_phases/phase_08_lineage_and_registry.md)
+- there is no active numbered build phase
+- accepted control truth lives in [current_phase.md](current_phase.md)
+- any next work should be framed as hardening or endgame review, not phase 09
 
 ## Phase Order
 
@@ -95,18 +95,9 @@ Later-phase docs may be drafted or refined early for planning purposes, but they
 
 ## Current Strategic Focus
 
-The project is now in the first code-bearing phase.
+The numbered build-phase sequence is complete.
 
-The immediate goal is to make the market-data ingress lane real under the locked v2 contracts, including:
-
-- `raw_market_data_batch`
-- `import_run`
-- `rejected_raw_row_log`
-- `canonical_bar_spec`
-- `canonical_bar_set`
-- trusted exact-key and ordered range retrieval from canonical bars
-
-This phase should prove the first durable artifact lane rather than attempting to jump ahead into features, labels, or model training prematurely.
+The immediate goal is no longer a new phase buildout. It is to hold the repo in a truthful post-phase state and support hardening or endgame review work without reopening accepted phase mechanics casually.
 
 ## Control Notes
 

@@ -18,8 +18,8 @@
 ## Activation Status
 
 Phase 00 is closed for control purposes.
-Phase 01 remains open for review history, but it is no longer the active implementation slice.
-Phase 02 is implementation-complete enough to review, but it is no longer the active implementation slice.
+Phase 01 is accepted in principle for control purposes and is no longer the active implementation slice.
+Phase 02 is accepted in principle for control purposes and is no longer the active implementation slice.
 Phase 03 is accepted in principle for control purposes and is no longer the active implementation slice.
 Phase 04 is accepted in principle for control purposes and is no longer the active implementation slice.
 Phase 05 is accepted in principle for control purposes and is no longer the active implementation slice.

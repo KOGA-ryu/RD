@@ -1,4 +1,4 @@
-- status: active
+- status: completed
 - canonical_for: phase_01_definition
 - supersedes: none
 - superseded_by: none
@@ -9,21 +9,21 @@
 
 ## Purpose
 
-Phase 01 is the first active code-bearing implementation phase for `rudedude`.
+Phase 01 was the first code-bearing implementation phase for `rudedude`.
 
 Its job is to turn the now-locked market-data contracts into one bounded, trusted executable slice that proves the system can ingest raw historical market data, materialize canonical bars, preserve truthful execution provenance, and support later reuse by the feature and label layers.
 
 ## Phase Status
 
-Phase 01 is active.
+Phase 01 is complete and accepted in principle for control purposes.
 
-This file is no longer a draft activation definition. It is the governing phase document for the first implementation slice.
+This file is the historical phase definition for the first implementation slice.
 
-The active control surfaces for this phase are:
+The controlling historical surfaces for this phase are:
 
 - current phase control: [../../current_phase.md](../../current_phase.md)
-- active task brief: [../40_task_briefs/active/task_phase_01_market_data.md](../40_task_briefs/active/task_phase_01_market_data.md)
-- active review: [../60_reviews/active/review_phase_01_market_data.md](../60_reviews/active/review_phase_01_market_data.md)
+- completed task brief: [../40_task_briefs/completed/task_phase_01_market_data.md](../40_task_briefs/completed/task_phase_01_market_data.md)
+- accepted review: [../60_reviews/accepted/review_phase_01_market_data.md](../60_reviews/accepted/review_phase_01_market_data.md)
 
 ## Phase Goal
 
@@ -41,11 +41,11 @@ Implement the first end-to-end market-data slice that can:
 
 This phase is not about building the whole platform. It is about establishing the first trustworthy executable artifact chain.
 
-## Why This Phase Is Active
+## Why This Phase Existed
 
 Phase 00 established the repo’s control plane and locked the first substantial contract layer.
 
-Phase 01 is active because the project now needs proof in code that:
+Phase 01 existed because the project needed proof in code that:
 
 - semantic market-data artifacts can be built without collapsing into ad hoc scripts
 - execution provenance can remain truthful without contaminating artifact identity

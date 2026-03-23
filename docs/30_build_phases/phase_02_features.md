@@ -1,4 +1,4 @@
-- status: active
+- status: completed
 - canonical_for: phase_02_definition
 - supersedes: none
 - superseded_by: none
@@ -15,13 +15,13 @@ Its job is to prove that `rudedude` can materialize one bounded feature family a
 
 ## Phase Status
 
-Phase 02 is active.
+Phase 02 is complete and accepted in principle for control purposes.
 
-The active control surfaces for this phase are:
+The controlling historical surfaces for this phase are:
 
 - current phase control: [../../current_phase.md](../../current_phase.md)
-- active task brief: [../40_task_briefs/active/task_phase_02_feature_store.md](../40_task_briefs/active/task_phase_02_feature_store.md)
-- active review: [../60_reviews/active/review_phase_02_feature_store.md](../60_reviews/active/review_phase_02_feature_store.md)
+- completed task brief: [../40_task_briefs/completed/task_phase_02_feature_store.md](../40_task_briefs/completed/task_phase_02_feature_store.md)
+- accepted review: [../60_reviews/accepted/review_phase_02_feature_store.md](../60_reviews/accepted/review_phase_02_feature_store.md)
 
 ## Phase Goal
 
@@ -35,11 +35,11 @@ Implement the first end-to-end feature-store slice that can:
 - preserve typed-ID, manifest, and lineage boundaries required by later label and dataset phases
 - do all of the above without introducing labels, datasets, train-only transforms, training, predictions, or simulation logic
 
-## Why This Phase Is Active
+## Why This Phase Existed
 
 Phase 01 produced a trustworthy canonical market-data base.
 
-Phase 02 is active because the project now needs proof in code that:
+Phase 02 existed because the project needed proof in code that:
 
 - reusable feature artifacts can be built from canonical bars without recomputation-by-convention
 - point-in-time availability rules can be executed directly from a deterministic spec

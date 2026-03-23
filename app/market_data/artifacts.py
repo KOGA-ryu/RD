@@ -300,10 +300,12 @@ def materialize_raw_market_data_batch(
 ) -> dict[str, Any]:
     artifact_root = _artifact_root(db_path)
     source_descriptors: list[dict[str, Any]] = []
+    acquisition_reference_list: list[str] = []
 
     for source_object_index, source_object_path in enumerate(source_objects):
         source_path = Path(source_object_path)
         payload = source_path.read_bytes()
+        acquisition_reference_list.append(str(source_path))
         source_descriptors.append(
             {
                 "source_object_index": source_object_index,
@@ -317,7 +319,6 @@ def materialize_raw_market_data_batch(
                 "timeframe_hint": "none",
                 "symbol_namespace_hint": "none",
                 "source_timezone_hint": "none",
-                "acquisition_reference": str(source_path),
             }
         )
 
@@ -346,9 +347,7 @@ def materialize_raw_market_data_batch(
         "source_timezone_hint_set": sorted(
             {descriptor["source_timezone_hint"] for descriptor in source_descriptors}
         ),
-        "acquisition_reference_list": [
-            descriptor["acquisition_reference"] for descriptor in source_descriptors
-        ],
+        "acquisition_reference_list": acquisition_reference_list,
         "row_count_hint_total": None,
         "created_at": _utc_now(),
     }

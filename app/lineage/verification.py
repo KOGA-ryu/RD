@@ -31,120 +31,167 @@ _ENTRY_RULES: dict[str, dict[str, object]] = {
     "raw_market_data_batch": {
         "id_family": "deterministic_artifact",
         "parent_roles": (),
+        "parent_object_classes": {},
         "fingerprint_keys": ("content_hash",),
         "materialized": True,
     },
     "canonical_bar_spec": {
         "id_family": "definition_or_config",
         "parent_roles": (),
+        "parent_object_classes": {},
         "fingerprint_keys": ("content_hash",),
         "materialized": False,
     },
     "canonical_bar_set": {
         "id_family": "deterministic_artifact",
         "parent_roles": ("canonical_bar_spec_id", "raw_market_data_batch_id"),
+        "parent_object_classes": {
+            "canonical_bar_spec_id": "canonical_bar_spec",
+            "raw_market_data_batch_id": "raw_market_data_batch",
+        },
         "fingerprint_keys": ("content_hash",),
         "materialized": True,
     },
     "import_run": {
         "id_family": "execution_run",
         "parent_roles": ("canonical_bar_spec_id", "raw_market_data_batch_id"),
+        "parent_object_classes": {
+            "canonical_bar_spec_id": "canonical_bar_spec",
+            "raw_market_data_batch_id": "raw_market_data_batch",
+        },
         "fingerprint_keys": (),
         "materialized": "when_content_hash_present",
     },
     "rejected_raw_row_log": {
         "id_family": "execution_derived_artifact",
         "parent_roles": ("import_run_id",),
+        "parent_object_classes": {"import_run_id": "import_run"},
         "fingerprint_keys": ("content_hash",),
         "materialized": True,
     },
     "feature_spec": {
         "id_family": "definition_or_config",
         "parent_roles": (),
+        "parent_object_classes": {},
         "fingerprint_keys": ("content_hash",),
         "materialized": False,
     },
     "feature_set": {
         "id_family": "deterministic_artifact",
         "parent_roles": ("canonical_bar_set_id", "feature_spec_id"),
+        "parent_object_classes": {
+            "canonical_bar_set_id": "canonical_bar_set",
+            "feature_spec_id": "feature_spec",
+        },
         "fingerprint_keys": ("content_hash",),
         "materialized": True,
     },
     "label_spec": {
         "id_family": "definition_or_config",
         "parent_roles": (),
+        "parent_object_classes": {},
         "fingerprint_keys": ("content_hash",),
         "materialized": False,
     },
     "label_set": {
         "id_family": "deterministic_artifact",
         "parent_roles": ("canonical_bar_set_id", "label_spec_id"),
+        "parent_object_classes": {
+            "canonical_bar_set_id": "canonical_bar_set",
+            "label_spec_id": "label_spec",
+        },
         "fingerprint_keys": ("content_hash",),
         "materialized": True,
     },
     "dataset_spec": {
         "id_family": "definition_or_config",
         "parent_roles": (),
+        "parent_object_classes": {},
         "fingerprint_keys": ("content_hash",),
         "materialized": False,
     },
     "split_config": {
         "id_family": "definition_or_config",
         "parent_roles": (),
+        "parent_object_classes": {},
         "fingerprint_keys": ("content_hash",),
         "materialized": False,
     },
     "dataset_build": {
         "id_family": "deterministic_artifact",
         "parent_roles": ("dataset_spec_id", "feature_set_id", "label_set_id", "split_config_id"),
+        "parent_object_classes": {
+            "dataset_spec_id": "dataset_spec",
+            "feature_set_id": "feature_set",
+            "label_set_id": "label_set",
+            "split_config_id": "split_config",
+        },
         "fingerprint_keys": ("content_hash",),
         "materialized": True,
     },
     "training_spec": {
         "id_family": "definition_or_config",
         "parent_roles": (),
+        "parent_object_classes": {},
         "fingerprint_keys": ("content_hash",),
         "materialized": False,
     },
     "training_run": {
         "id_family": "execution_run",
         "parent_roles": ("dataset_build_id", "training_spec_id"),
+        "parent_object_classes": {
+            "dataset_build_id": "dataset_build",
+            "training_spec_id": "training_spec",
+        },
         "fingerprint_keys": ("content_hash",),
         "materialized": True,
     },
     "model_artifact": {
         "id_family": "execution_derived_artifact",
         "parent_roles": ("training_run_id",),
+        "parent_object_classes": {"training_run_id": "training_run"},
         "fingerprint_keys": ("artifact_hash",),
         "materialized": True,
     },
     "prediction_spec": {
         "id_family": "definition_or_config",
         "parent_roles": (),
+        "parent_object_classes": {},
         "fingerprint_keys": ("content_hash",),
         "materialized": False,
     },
     "prediction_run": {
         "id_family": "execution_run",
         "parent_roles": ("dataset_build_id", "model_artifact_id", "prediction_spec_id"),
+        "parent_object_classes": {
+            "dataset_build_id": "dataset_build",
+            "model_artifact_id": "model_artifact",
+            "prediction_spec_id": "prediction_spec",
+        },
         "fingerprint_keys": ("content_hash",),
         "materialized": True,
     },
     "prediction_artifact": {
         "id_family": "execution_derived_artifact",
         "parent_roles": ("prediction_run_id",),
+        "parent_object_classes": {"prediction_run_id": "prediction_run"},
         "fingerprint_keys": ("content_hash",),
         "materialized": True,
     },
     "simulation_spec": {
         "id_family": "definition_or_config",
         "parent_roles": (),
+        "parent_object_classes": {},
         "fingerprint_keys": ("content_hash",),
         "materialized": False,
     },
     "simulation_run": {
         "id_family": "execution_run",
         "parent_roles": ("prediction_artifact_id", "simulation_spec_id"),
+        "parent_object_classes": {
+            "prediction_artifact_id": "prediction_artifact",
+            "simulation_spec_id": "simulation_spec",
+        },
         "fingerprint_keys": ("content_hash",),
         "materialized": True,
     },
@@ -176,9 +223,20 @@ def verify_lineage_registry_entry(db_path: str, typed_id: str) -> LineageRegistr
         if edge_parent_map != parent_map:
             issues.append("registry entry direct_parent_map does not match stored parent_edges")
 
+        expected_parent_object_classes = dict(rules["parent_object_classes"])
         for parent_role, parent_typed_id in sorted(parent_map.items()):
-            if get_lineage_registry_entry(db_path, parent_typed_id) is None:
+            parent_entry = get_lineage_registry_entry(db_path, parent_typed_id)
+            if parent_entry is None:
                 issues.append(f"registry entry parent does not exist: {parent_role}")
+                continue
+            expected_parent_object_class = expected_parent_object_classes.get(parent_role)
+            if (
+                expected_parent_object_class is not None
+                and parent_entry["object_class"] != expected_parent_object_class
+            ):
+                issues.append(
+                    f"registry entry parent object_class does not match parent-role contract: {parent_role}"
+                )
 
         for fingerprint_key in tuple(rules["fingerprint_keys"]):
             if not entry["fingerprint_map"].get(fingerprint_key):
@@ -216,6 +274,19 @@ def verify_lineage_graph(
     object_class: str | None = None,
     limit: int | None = None,
 ) -> LineageGraphVerification:
+    if root_typed_id is not None and get_lineage_registry_entry(db_path, root_typed_id) is None:
+        return LineageGraphVerification(
+            entry_count_checked=1,
+            ok=False,
+            verifications=(
+                LineageRegistryEntryVerification(
+                    typed_id=root_typed_id,
+                    object_class="missing",
+                    ok=False,
+                    issues=("root_typed_id does not exist",),
+                ),
+            ),
+        )
     typed_ids = (
         _collect_descendant_typed_ids(db_path, root_typed_id)
         if root_typed_id is not None

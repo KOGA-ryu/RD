@@ -7,6 +7,7 @@ from typing import Any
 
 from app.market_data.ids import sha256_json
 from app.simulation.artifact_models import SimulationRunSummary
+from app.simulation.ids import _validate_prefixed_id
 from app.simulation.simulation_spec import get_simulation_spec
 
 
@@ -15,10 +16,12 @@ def get_simulation_artifact_root(db_path: str) -> Path:
 
 
 def get_simulation_run_manifest(db_path: str, simulation_run_id: str) -> dict[str, Any]:
+    _validate_prefixed_id(simulation_run_id, "srun_", "simulation_run_id")
     return _read_json(get_simulation_artifact_root(db_path) / "simulation_runs" / simulation_run_id / "manifest.json")
 
 
 def get_simulation_run_summary(db_path: str, simulation_run_id: str) -> SimulationRunSummary:
+    _validate_prefixed_id(simulation_run_id, "srun_", "simulation_run_id")
     manifest = get_simulation_run_manifest(db_path, simulation_run_id)
     simulation_spec = get_simulation_spec(manifest["simulation_spec_id"])
     return SimulationRunSummary(
@@ -70,30 +73,37 @@ def get_simulation_run_summary(db_path: str, simulation_run_id: str) -> Simulati
 
 
 def list_simulation_decision_payloads(db_path: str, simulation_run_id: str) -> list[dict[str, object]]:
+    _validate_prefixed_id(simulation_run_id, "srun_", "simulation_run_id")
     return _read_jsonl(_run_dir(db_path, simulation_run_id) / "decision_log.jsonl")
 
 
 def list_simulation_order_payloads(db_path: str, simulation_run_id: str) -> list[dict[str, object]]:
+    _validate_prefixed_id(simulation_run_id, "srun_", "simulation_run_id")
     return _read_jsonl(_run_dir(db_path, simulation_run_id) / "order_log.jsonl")
 
 
 def list_simulation_fill_payloads(db_path: str, simulation_run_id: str) -> list[dict[str, object]]:
+    _validate_prefixed_id(simulation_run_id, "srun_", "simulation_run_id")
     return _read_jsonl(_run_dir(db_path, simulation_run_id) / "fill_log.jsonl")
 
 
 def list_simulation_trade_payloads(db_path: str, simulation_run_id: str) -> list[dict[str, object]]:
+    _validate_prefixed_id(simulation_run_id, "srun_", "simulation_run_id")
     return _read_jsonl(_run_dir(db_path, simulation_run_id) / "trade_ledger.jsonl")
 
 
 def list_simulation_position_payloads(db_path: str, simulation_run_id: str) -> list[dict[str, object]]:
+    _validate_prefixed_id(simulation_run_id, "srun_", "simulation_run_id")
     return _read_jsonl(_run_dir(db_path, simulation_run_id) / "position_timeseries.jsonl")
 
 
 def list_simulation_portfolio_payloads(db_path: str, simulation_run_id: str) -> list[dict[str, object]]:
+    _validate_prefixed_id(simulation_run_id, "srun_", "simulation_run_id")
     return _read_jsonl(_run_dir(db_path, simulation_run_id) / "portfolio_timeseries.jsonl")
 
 
 def get_simulation_summary_metrics_payload(db_path: str, simulation_run_id: str) -> list[dict[str, object]]:
+    _validate_prefixed_id(simulation_run_id, "srun_", "simulation_run_id")
     return _read_json(_run_dir(db_path, simulation_run_id) / "summary_metrics.json")["metrics"]
 
 

@@ -87,6 +87,20 @@ def test_lineage_graph_verification_supports_root_scoped_traversal(tmp_path: Pat
     }
 
 
+def test_lineage_graph_verification_fails_for_missing_root_typed_id(tmp_path: Path) -> None:
+    db_path, _ids = _build_full_graph(tmp_path)
+
+    verification = verify_lineage_graph(
+        str(db_path),
+        root_typed_id="cbs_missingroot",
+    )
+
+    assert verification.ok is False
+    assert verification.entry_count_checked == 1
+    assert verification.verifications[0].typed_id == "cbs_missingroot"
+    assert verification.verifications[0].issues == ("root_typed_id does not exist",)
+
+
 def test_lineage_registry_entry_listing_supports_object_class_and_limit(tmp_path: Path) -> None:
     db_path, ids = _build_full_graph(tmp_path)
 
@@ -160,6 +174,40 @@ def test_lineage_graph_verification_detects_corrupted_parent_edge(tmp_path: Path
     )
     assert "registry entry direct_parent_map does not match stored parent_edges" in simulation_verification.issues
     assert "simulation: simulation run lineage prediction_artifact_id does not match manifest" in simulation_verification.issues
+
+
+def test_lineage_registry_entry_verification_detects_wrong_parent_object_class(tmp_path: Path) -> None:
+    db_path, ids = _build_full_graph(tmp_path)
+
+    from app.db.connection import get_connection
+
+    with get_connection(str(db_path)) as conn:
+        conn.execute(
+            """
+            UPDATE registry_entries
+            SET direct_parent_map_json = json_set(direct_parent_map_json, '$.prediction_artifact_id', ?)
+            WHERE typed_id = ?
+            """,
+            (ids["model_artifact_id"], ids["simulation_run_id"]),
+        )
+        conn.execute(
+            """
+            UPDATE parent_edges
+            SET parent_typed_id = ?
+            WHERE child_typed_id = ? AND parent_role = 'prediction_artifact_id'
+            """,
+            (ids["model_artifact_id"], ids["simulation_run_id"]),
+        )
+        conn.commit()
+
+    verification = verify_lineage_registry_entry(str(db_path), ids["simulation_run_id"])
+
+    assert verification is not None
+    assert verification.ok is False
+    assert (
+        "registry entry parent object_class does not match parent-role contract: prediction_artifact_id"
+        in verification.issues
+    )
 
 
 def _build_full_graph(tmp_path: Path) -> tuple[Path, dict[str, str]]:

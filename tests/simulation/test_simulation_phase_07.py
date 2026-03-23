@@ -14,13 +14,18 @@ from app.predictions import run_prediction
 from app.simulation import (
     get_default_simulation_spec,
     get_simulation_decision_rows,
+    get_simulation_run_manifest,
     get_simulation_fill_rows,
     get_simulation_position_rows,
     get_simulation_run,
+    get_simulation_summary_metrics_payload,
     get_simulation_summary_metrics,
     list_lineage_children,
     list_lineage_materializations,
     list_lineage_parents,
+    list_simulation_order_payloads,
+    list_simulation_portfolio_payloads,
+    list_simulation_trade_payloads,
     list_simulation_runs_for_prediction_artifact,
     list_simulation_runs_for_simulation_spec,
     run_simulation,
@@ -176,6 +181,16 @@ def test_simulation_retrieval_is_strict_about_identity(tmp_path: Path) -> None:
         list_simulation_runs_for_prediction_artifact(str(db_path), "wrong")
     with pytest.raises(ValueError, match="simulation_spec_id is required"):
         list_simulation_runs_for_simulation_spec(str(db_path), "wrong")
+    with pytest.raises(ValueError, match="simulation_run_id is required"):
+        get_simulation_run_manifest(str(db_path), "wrong")
+    with pytest.raises(ValueError, match="simulation_run_id is required"):
+        list_simulation_order_payloads(str(db_path), "wrong")
+    with pytest.raises(ValueError, match="simulation_run_id is required"):
+        list_simulation_trade_payloads(str(db_path), "wrong")
+    with pytest.raises(ValueError, match="simulation_run_id is required"):
+        list_simulation_portfolio_payloads(str(db_path), "wrong")
+    with pytest.raises(ValueError, match="simulation_run_id is required"):
+        get_simulation_summary_metrics_payload(str(db_path), "wrong")
 
     assert artifact["simulation_run_id"].startswith("srun_")
     assert simulation_run.simulation_spec_id.startswith("sspec_")

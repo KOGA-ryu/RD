@@ -151,6 +151,38 @@ def test_market_data_artifact_hashes_are_stable_across_equivalent_reruns(tmp_pat
     assert second_run_manifest["canonical_bar_set_content_hash"] == canonical_bar_set_dirs[0]
 
 
+def test_market_data_artifact_hashes_are_stable_across_equivalent_local_paths(tmp_path: Path) -> None:
+    first_input_dir = tmp_path / "first_input"
+    second_input_dir = tmp_path / "second_input"
+    first_input_dir.mkdir()
+    second_input_dir.mkdir()
+    fixture_path = Path("tests/fixtures/valid_daily.csv")
+    shutil.copy(fixture_path, first_input_dir / fixture_path.name)
+    shutil.copy(fixture_path, second_input_dir / fixture_path.name)
+
+    db_path = tmp_path / "stock_data.sqlite3"
+    run_import(
+        input_dir=str(first_input_dir),
+        db_path=str(db_path),
+        schema_path="app/db/schema.sql",
+        import_batch_id="test-artifacts-path-stable-001",
+    )
+    run_import(
+        input_dir=str(second_input_dir),
+        db_path=str(db_path),
+        schema_path="app/db/schema.sql",
+        import_batch_id="test-artifacts-path-stable-002",
+    )
+
+    first_manifest = get_import_run_manifest(str(db_path), "test-artifacts-path-stable-001")
+    second_manifest = get_import_run_manifest(str(db_path), "test-artifacts-path-stable-002")
+
+    assert first_manifest["raw_market_data_batch_id"] == second_manifest["raw_market_data_batch_id"]
+    assert first_manifest["raw_market_data_batch_content_hash"] == second_manifest["raw_market_data_batch_content_hash"]
+    assert first_manifest["canonical_bar_set_id"] == second_manifest["canonical_bar_set_id"]
+    assert first_manifest["canonical_bar_set_content_hash"] == second_manifest["canonical_bar_set_content_hash"]
+
+
 def test_rejected_raw_row_log_artifact_is_materialized_for_invalid_rows(tmp_path: Path) -> None:
     input_dir = tmp_path / "input"
     input_dir.mkdir()

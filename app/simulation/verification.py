@@ -146,9 +146,9 @@ def _list_fill_rows_from_db(db_path: str, simulation_run_id: str) -> list[dict[s
             "timeframe": row["timeframe"],
             "fill_ts": row["fill_ts"],
             "side": row["side"],
-            "fill_price": f"{float(row['fill_price']):.12f}",
-            "fill_quantity": f"{float(row['fill_quantity']):.12f}",
-            "fill_notional": f"{float(row['fill_notional']):.12f}",
+            "fill_price": canonicalize_simulation_float(float(row["fill_price"])),
+            "fill_quantity": canonicalize_simulation_float(float(row["fill_quantity"])),
+            "fill_notional": canonicalize_simulation_float(float(row["fill_notional"])),
         }
         for row in rows
     ]

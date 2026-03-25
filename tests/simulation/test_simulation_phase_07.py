@@ -125,6 +125,17 @@ def test_simulation_verification_detects_corrupted_fill_payload(tmp_path: Path) 
     assert "simulation fill payload does not match db simulation_fill_rows" in verification.issues
 
 
+def test_simulation_verification_passes_for_clean_fill_row_parity(tmp_path: Path) -> None:
+    db_path, prediction_artifact_id = _build_prediction_parent(tmp_path, fixture_name="dataset_daily_12.csv")
+    artifact = run_simulation(db_path=str(db_path), prediction_artifact_id=prediction_artifact_id)
+
+    verification = verify_simulation_run(str(db_path), artifact["simulation_run_id"])
+
+    assert verification is not None
+    assert verification.ok is True
+    assert "simulation fill payload does not match db simulation_fill_rows" not in verification.issues
+
+
 def test_simulation_verification_detects_corrupted_decision_payload(tmp_path: Path) -> None:
     db_path, prediction_artifact_id = _build_prediction_parent(tmp_path, fixture_name="dataset_daily_12.csv")
     artifact = run_simulation(db_path=str(db_path), prediction_artifact_id=prediction_artifact_id)

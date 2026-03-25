@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 from app.models.candidate_row import CandidateRow
 from app.models.price_bar import PriceBar
 
@@ -23,7 +25,7 @@ def normalize_rows(
                 high=float(raw_row["high"]),
                 low=float(raw_row["low"]),
                 close=float(raw_row["close"]),
-                volume=int(raw_row["volume"]),
+                volume=_normalize_volume(raw_row["volume"]),
                 source=source,
                 import_batch_id=import_batch_id,
             )
@@ -48,6 +50,15 @@ def normalize_rows(
 
 def _normalize_date(raw_date: str) -> str:
     return f"{raw_date}T00:00:00Z"
+
+
+def _normalize_volume(raw_volume: str) -> float:
+    volume = float(raw_volume)
+    if not math.isfinite(volume):
+        raise ValueError("volume must be finite")
+    if volume < 0:
+        raise ValueError("volume must be >= 0")
+    return volume
 
 
 __all__ = ["normalize_rows"]

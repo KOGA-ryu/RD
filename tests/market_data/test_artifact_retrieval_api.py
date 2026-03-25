@@ -434,6 +434,52 @@ def test_verify_completed_market_data_run_view_confirms_db_and_artifact_consiste
     assert verification.issues == ()
 
 
+def test_market_data_run_view_accepts_decimal_volume_csv_and_still_rejects_bad_rows(tmp_path: Path) -> None:
+    input_dir = tmp_path / "input"
+    input_dir.mkdir()
+
+    decimal_volume_file = input_dir / "BTCUSDT_daily.csv"
+    decimal_volume_file.write_text(
+        "date,open,high,low,close,volume\n"
+        "2024-01-01,42283.58,44184.10,42180.77,44179.55,27174.29903000\n"
+        "2024-01-02,44179.55,45879.63,44148.34,44946.91,65146.40661000\n"
+        "2024-01-03,44946.91,45500.00,40750.00,42845.23,81194.55173000\n"
+        "2024-01-04,42845.23,44729.58,42613.77,44151.10,48038.06334000\n",
+        encoding="utf-8",
+    )
+    invalid_fixture = Path("tests/fixtures/invalid_ohlc.csv")
+    shutil.copy(invalid_fixture, input_dir / "b_invalid_ohlc.csv")
+
+    db_path = tmp_path / "stock_data.sqlite3"
+    run_import(
+        input_dir=str(input_dir),
+        db_path=str(db_path),
+        schema_path="app/db/schema.sql",
+        import_batch_id="test-market-data-decimal-volume-001",
+    )
+
+    import_run_summary = get_import_run_summary(str(db_path), "test-market-data-decimal-volume-001")
+    verification = verify_completed_market_data_run_view(
+        str(db_path),
+        "test-market-data-decimal-volume-001",
+    )
+    rows = list_canonical_bar_set_rows(
+        str(db_path),
+        import_run_summary.canonical_bar_set_content_hash,
+    )
+
+    assert import_run_summary.rows_valid == 4
+    assert import_run_summary.rows_invalid == 1
+    assert import_run_summary.rows_inserted == 4
+    assert import_run_summary.rejected_raw_row_log_id is not None
+    assert len(rows) == 4
+    assert rows[0]["ticker"] == "BTCUSDT"
+    assert rows[0]["volume"] == 27174.29903
+    assert verification is not None
+    assert verification.ok is True
+    assert verification.issues == ()
+
+
 def test_verify_completed_market_data_runs_checks_recent_completed_run_views(tmp_path: Path) -> None:
     clean_input_dir = tmp_path / "clean"
     clean_input_dir.mkdir()

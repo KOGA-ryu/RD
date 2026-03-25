@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import json
 import shutil
 from pathlib import Path
 
 from app.dataset_builder import materialize_dataset_build
+from app.dataset_builder.ids import dataset_build_content_hash_from_id
 from app.feature_store import materialize_feature_set
 from app.label_store import materialize_label_set
 from app.lineage import (
@@ -174,6 +176,69 @@ def test_lineage_graph_verification_detects_corrupted_parent_edge(tmp_path: Path
     )
     assert "registry entry direct_parent_map does not match stored parent_edges" in simulation_verification.issues
     assert "simulation: simulation run lineage prediction_artifact_id does not match manifest" in simulation_verification.issues
+
+
+def test_lineage_graph_verification_detects_dataset_build_phase_specific_failure(tmp_path: Path) -> None:
+    db_path, ids = _build_full_graph(tmp_path)
+
+    primary_rows_path = (
+        Path(str(db_path)).resolve().parent
+        / "dataset_builder_artifacts"
+        / "dataset_builds"
+        / dataset_build_content_hash_from_id(ids["dataset_build_id"])
+        / "primary_rows.jsonl"
+    )
+    row_payloads = [json.loads(line) for line in primary_rows_path.read_text(encoding="utf-8").splitlines() if line]
+    row_payloads[0]["y__forward_return_5"] = 999.0
+    primary_rows_path.write_text(
+        "".join(json.dumps(row, sort_keys=True) + "\n" for row in row_payloads),
+        encoding="utf-8",
+    )
+
+    verification = verify_lineage_graph(
+        str(db_path),
+        root_typed_id=ids["dataset_build_id"],
+    )
+
+    assert verification.ok is False
+    dataset_verification = next(
+        item for item in verification.verifications if item.typed_id == ids["dataset_build_id"]
+    )
+    assert (
+        "dataset_builder: dataset_build manifest content_hash does not match computed payload hash"
+        in dataset_verification.issues
+    )
+    assert (
+        "dataset_builder: dataset build primary row payload does not match db dataset_primary_rows"
+        in dataset_verification.issues
+    )
+
+
+def test_lineage_graph_verification_detects_training_run_phase_specific_failure(tmp_path: Path) -> None:
+    db_path, ids = _build_full_graph(tmp_path)
+
+    metrics_path = (
+        Path(str(db_path)).resolve().parent
+        / "training_artifacts"
+        / "training_runs"
+        / ids["training_run_id"]
+        / "metrics.json"
+    )
+    metrics_payload = json.loads(metrics_path.read_text(encoding="utf-8"))
+    metrics_payload["metrics"][0]["metric_value"] = 999.0
+    metrics_path.write_text(json.dumps(metrics_payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    verification = verify_lineage_graph(
+        str(db_path),
+        root_typed_id=ids["training_run_id"],
+    )
+
+    assert verification.ok is False
+    training_verification = next(
+        item for item in verification.verifications if item.typed_id == ids["training_run_id"]
+    )
+    assert "training: training_run manifest content_hash does not match computed payload hash" in training_verification.issues
+    assert "training: training run metrics payload does not match db training_metrics" in training_verification.issues
 
 
 def test_lineage_registry_entry_verification_detects_wrong_parent_object_class(tmp_path: Path) -> None:

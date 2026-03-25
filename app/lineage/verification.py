@@ -348,6 +348,10 @@ def _phase_specific_issues(db_path: str, entry: dict[str, object]) -> list[str]:
     object_class = str(entry["object_class"])
     typed_id = str(entry["typed_id"])
 
+    if object_class == "dataset_build":
+        from app.dataset_builder import verify_dataset_build
+
+        return _prefixed_issues("dataset_builder", verify_dataset_build(db_path, typed_id))
     if object_class == "feature_set":
         from app.feature_store import verify_feature_set
 
@@ -356,6 +360,10 @@ def _phase_specific_issues(db_path: str, entry: dict[str, object]) -> list[str]:
         from app.label_store import verify_label_set
 
         return _prefixed_issues("label_store", verify_label_set(db_path, typed_id))
+    if object_class == "training_run":
+        from app.training import verify_training_run
+
+        return _prefixed_issues("training", verify_training_run(db_path, typed_id))
     if object_class == "prediction_run":
         from app.predictions import verify_prediction_run
 
@@ -370,6 +378,10 @@ def _phase_specific_issues(db_path: str, entry: dict[str, object]) -> list[str]:
 def _prefixed_issues(prefix: str, verification: object) -> list[str]:
     if verification is None:
         return [f"{prefix}: verification returned no result"]
+    if isinstance(verification, dict):
+        if verification.get("ok", False):
+            return []
+        return [f"{prefix}: {issue}" for issue in verification.get("issues", ())]
     if getattr(verification, "ok", False):
         return []
     return [f"{prefix}: {issue}" for issue in getattr(verification, "issues", ())]

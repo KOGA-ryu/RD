@@ -91,7 +91,21 @@ def _list_dataset_primary_row_payloads_from_db(db_path: str, dataset_build_id: s
     with get_connection(db_path) as conn:
         rows = conn.execute(
             """
-            SELECT *
+            SELECT
+                dataset_build_id,
+                observation_id,
+                ticker,
+                timeframe,
+                as_of_ts,
+                label_window_start_ts,
+                label_window_end_ts,
+                f__close_lag_1,
+                f__close_lag_5,
+                f__return_1,
+                f__return_5,
+                f__rolling_mean_5,
+                f__rolling_std_5,
+                y__forward_return_5
             FROM dataset_primary_rows
             WHERE dataset_build_id = ?
             ORDER BY as_of_ts ASC, ticker ASC
@@ -106,10 +120,17 @@ def _list_dataset_membership_payloads_from_db(db_path: str, dataset_build_id: st
     with get_connection(db_path) as conn:
         rows = conn.execute(
             """
-            SELECT *
+            SELECT
+                dataset_build_id,
+                observation_id,
+                fold_id,
+                split_name,
+                ticker,
+                timeframe,
+                as_of_ts
             FROM dataset_fold_memberships
             WHERE dataset_build_id = ?
-            ORDER BY fold_id ASC, split_name ASC, as_of_ts ASC, ticker ASC
+            ORDER BY as_of_ts ASC, ticker ASC, fold_id ASC, split_name ASC
             """,
             (dataset_build_id,),
         ).fetchall()

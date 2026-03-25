@@ -58,7 +58,7 @@ def verify_training_run(db_path: str, training_run_id: str) -> TrainingRunVerifi
         issues.append("training run summary model_artifact_ids do not match manifest")
 
     db_metrics = _list_metric_payloads_from_db(db_path, training_run_id)
-    if metrics_payload != db_metrics:
+    if _sorted_metric_payloads(metrics_payload) != _sorted_metric_payloads(db_metrics):
         issues.append("training run metrics payload does not match db training_metrics")
 
     parent_map = _get_parent_map(db_path, training_run_id)
@@ -119,6 +119,17 @@ def _list_metric_payloads_from_db(db_path: str, training_run_id: str) -> list[di
             (training_run_id,),
         ).fetchall()
     return [dict(row) for row in rows]
+
+
+def _sorted_metric_payloads(rows: list[dict[str, object]]) -> list[dict[str, object]]:
+    return sorted(
+        rows,
+        key=lambda row: (
+            str(row["fold_id"]),
+            str(row["split_name"]),
+            str(row["metric_name"]),
+        ),
+    )
 
 
 def _get_parent_map(db_path: str, typed_id: str) -> dict[str, str]:

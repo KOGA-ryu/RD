@@ -125,6 +125,75 @@ def test_simulation_verification_detects_corrupted_fill_payload(tmp_path: Path) 
     assert "simulation fill payload does not match db simulation_fill_rows" in verification.issues
 
 
+def test_simulation_verification_detects_corrupted_decision_payload(tmp_path: Path) -> None:
+    db_path, prediction_artifact_id = _build_prediction_parent(tmp_path, fixture_name="dataset_daily_12.csv")
+    artifact = run_simulation(db_path=str(db_path), prediction_artifact_id=prediction_artifact_id)
+
+    decision_path = (
+        Path(str(db_path)).resolve().parent
+        / "simulation_artifacts"
+        / "simulation_runs"
+        / artifact["simulation_run_id"]
+        / "decision_log.jsonl"
+    )
+    payloads = [json.loads(line) for line in decision_path.read_text(encoding="utf-8").splitlines() if line]
+    payloads[0]["intended_quantity"] = "999.000000000000"
+    decision_path.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in payloads), encoding="utf-8")
+
+    verification = verify_simulation_run(str(db_path), artifact["simulation_run_id"])
+
+    assert verification is not None
+    assert verification.ok is False
+    assert "simulation run payload does not match manifest content_hash" in verification.issues
+    assert "simulation decision payload does not match db simulation_decision_rows" in verification.issues
+
+
+def test_simulation_verification_detects_corrupted_position_payload(tmp_path: Path) -> None:
+    db_path, prediction_artifact_id = _build_prediction_parent(tmp_path, fixture_name="dataset_daily_12.csv")
+    artifact = run_simulation(db_path=str(db_path), prediction_artifact_id=prediction_artifact_id)
+
+    position_path = (
+        Path(str(db_path)).resolve().parent
+        / "simulation_artifacts"
+        / "simulation_runs"
+        / artifact["simulation_run_id"]
+        / "position_timeseries.jsonl"
+    )
+    payloads = [json.loads(line) for line in position_path.read_text(encoding="utf-8").splitlines() if line]
+    payloads[-1]["equity"] = "999.000000000000"
+    position_path.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in payloads), encoding="utf-8")
+
+    verification = verify_simulation_run(str(db_path), artifact["simulation_run_id"])
+
+    assert verification is not None
+    assert verification.ok is False
+    assert "simulation run payload does not match manifest content_hash" in verification.issues
+    assert "simulation position payload does not match db simulation_position_rows" in verification.issues
+
+
+def test_simulation_verification_detects_corrupted_summary_metrics_payload(tmp_path: Path) -> None:
+    db_path, prediction_artifact_id = _build_prediction_parent(tmp_path, fixture_name="dataset_daily_12.csv")
+    artifact = run_simulation(db_path=str(db_path), prediction_artifact_id=prediction_artifact_id)
+
+    metrics_path = (
+        Path(str(db_path)).resolve().parent
+        / "simulation_artifacts"
+        / "simulation_runs"
+        / artifact["simulation_run_id"]
+        / "summary_metrics.json"
+    )
+    metrics_payload = json.loads(metrics_path.read_text(encoding="utf-8"))
+    metrics_payload["metrics"][0]["metric_value"] = "999.000000000000"
+    metrics_path.write_text(json.dumps(metrics_payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    verification = verify_simulation_run(str(db_path), artifact["simulation_run_id"])
+
+    assert verification is not None
+    assert verification.ok is False
+    assert "simulation run payload does not match manifest content_hash" in verification.issues
+    assert "simulation summary metrics payload does not match db simulation_summary_metrics" in verification.issues
+
+
 def test_simulation_verification_detects_lineage_parent_mismatch(tmp_path: Path) -> None:
     db_path, prediction_artifact_id = _build_prediction_parent(tmp_path, fixture_name="dataset_daily_12.csv")
     artifact = run_simulation(db_path=str(db_path), prediction_artifact_id=prediction_artifact_id)

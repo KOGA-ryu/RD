@@ -15,6 +15,7 @@ from app.simulation.artifacts import (
     list_simulation_trade_payloads,
 )
 from app.simulation.ids import _validate_prefixed_id
+from app.simulation.serialization import canonicalize_simulation_float
 
 
 def verify_simulation_run(db_path: str, simulation_run_id: str) -> SimulationRunVerification | None:
@@ -77,9 +78,47 @@ def verify_simulation_run(db_path: str, simulation_run_id: str) -> SimulationRun
         issues.append("simulation run lineage prediction_artifact_id does not match manifest")
     if parent_map.get("simulation_spec_id") != manifest["simulation_spec_id"]:
         issues.append("simulation run lineage simulation_spec_id does not match manifest")
+    if _list_decision_rows_from_db(db_path, simulation_run_id) != list_simulation_decision_payloads(db_path, simulation_run_id):
+        issues.append("simulation decision payload does not match db simulation_decision_rows")
     if _list_fill_rows_from_db(db_path, simulation_run_id) != list_simulation_fill_payloads(db_path, simulation_run_id):
         issues.append("simulation fill payload does not match db simulation_fill_rows")
+    if _list_position_rows_from_db(db_path, simulation_run_id) != list_simulation_position_payloads(db_path, simulation_run_id):
+        issues.append("simulation position payload does not match db simulation_position_rows")
+    if _list_summary_metrics_from_db(db_path, simulation_run_id) != get_simulation_summary_metrics_payload(db_path, simulation_run_id):
+        issues.append("simulation summary metrics payload does not match db simulation_summary_metrics")
     return SimulationRunVerification(simulation_run_id=simulation_run_id, ok=not issues, issues=tuple(issues))
+
+
+def _list_decision_rows_from_db(db_path: str, simulation_run_id: str) -> list[dict[str, object]]:
+    with get_connection(db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT decision_id, origin_type, origin_observation_id, origin_fold_id, origin_split_name,
+                   ticker, timeframe, decision_ts, first_actionable_ts, intended_side,
+                   intended_quantity, suppression_reason
+            FROM simulation_decision_rows
+            WHERE simulation_run_id = ?
+            ORDER BY decision_ts ASC, decision_id ASC
+            """,
+            (simulation_run_id,),
+        ).fetchall()
+    return [
+        {
+            "decision_id": row["decision_id"],
+            "origin_type": row["origin_type"],
+            "origin_observation_id": row["origin_observation_id"],
+            "origin_fold_id": row["origin_fold_id"],
+            "origin_split_name": row["origin_split_name"],
+            "ticker": row["ticker"],
+            "timeframe": row["timeframe"],
+            "decision_ts": row["decision_ts"],
+            "first_actionable_ts": row["first_actionable_ts"],
+            "intended_side": row["intended_side"],
+            "intended_quantity": canonicalize_simulation_float(float(row["intended_quantity"])),
+            "suppression_reason": row["suppression_reason"],
+        }
+        for row in rows
+    ]
 
 
 def _list_fill_rows_from_db(db_path: str, simulation_run_id: str) -> list[dict[str, object]]:
@@ -110,6 +149,52 @@ def _list_fill_rows_from_db(db_path: str, simulation_run_id: str) -> list[dict[s
             "fill_price": f"{float(row['fill_price']):.12f}",
             "fill_quantity": f"{float(row['fill_quantity']):.12f}",
             "fill_notional": f"{float(row['fill_notional']):.12f}",
+        }
+        for row in rows
+    ]
+
+
+def _list_position_rows_from_db(db_path: str, simulation_run_id: str) -> list[dict[str, object]]:
+    with get_connection(db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT event_ts, ticker, timeframe, quantity, market_price, position_value, cash_balance, equity
+            FROM simulation_position_rows
+            WHERE simulation_run_id = ?
+            ORDER BY event_ts ASC
+            """,
+            (simulation_run_id,),
+        ).fetchall()
+    return [
+        {
+            "event_ts": row["event_ts"],
+            "ticker": row["ticker"],
+            "timeframe": row["timeframe"],
+            "quantity": canonicalize_simulation_float(float(row["quantity"])),
+            "market_price": canonicalize_simulation_float(float(row["market_price"])),
+            "position_value": canonicalize_simulation_float(float(row["position_value"])),
+            "cash_balance": canonicalize_simulation_float(float(row["cash_balance"])),
+            "equity": canonicalize_simulation_float(float(row["equity"])),
+        }
+        for row in rows
+    ]
+
+
+def _list_summary_metrics_from_db(db_path: str, simulation_run_id: str) -> list[dict[str, object]]:
+    with get_connection(db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT metric_name, metric_value
+            FROM simulation_summary_metrics
+            WHERE simulation_run_id = ?
+            ORDER BY metric_name ASC
+            """,
+            (simulation_run_id,),
+        ).fetchall()
+    return [
+        {
+            "metric_name": row["metric_name"],
+            "metric_value": canonicalize_simulation_float(float(row["metric_value"])),
         }
         for row in rows
     ]

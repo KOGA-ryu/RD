@@ -355,7 +355,14 @@ def materialize_raw_market_data_batch(
         {
             "artifact_type": manifest["artifact_type"],
             "source_provider_family": manifest["source_provider_family"],
-            "source_object_descriptor_list": source_descriptors,
+            "source_object_descriptor_list": [
+                {
+                    key: value
+                    for key, value in descriptor.items()
+                    if key != "source_object_name"
+                }
+                for descriptor in source_descriptors
+            ],
         }
     )
     manifest["raw_market_data_batch_id"] = build_raw_market_data_batch_id(manifest["content_hash"])
@@ -439,7 +446,6 @@ def materialize_canonical_bar_set(
             "artifact_type": manifest["artifact_type"],
             "raw_market_data_batch_content_hash": raw_market_data_batch_content_hash,
             "canonical_bar_spec_content_hash": canonical_bar_spec.content_hash,
-            "source_reference_list": manifest["source_reference_list"],
             "source_observation_count": source_observation_count,
             "rejected_row_count_by_reason": rejected_row_count_by_reason,
             "duplicate_identical_count": duplicate_identical_count,

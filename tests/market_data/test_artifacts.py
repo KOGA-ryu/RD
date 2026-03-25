@@ -157,8 +157,8 @@ def test_market_data_artifact_hashes_are_stable_across_equivalent_local_paths(tm
     first_input_dir.mkdir()
     second_input_dir.mkdir()
     fixture_path = Path("tests/fixtures/valid_daily.csv")
-    shutil.copy(fixture_path, first_input_dir / fixture_path.name)
-    shutil.copy(fixture_path, second_input_dir / fixture_path.name)
+    shutil.copy(fixture_path, first_input_dir / "valid_first.csv")
+    shutil.copy(fixture_path, second_input_dir / "valid_second.csv")
 
     db_path = tmp_path / "stock_data.sqlite3"
     run_import(

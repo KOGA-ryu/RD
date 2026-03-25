@@ -27,7 +27,7 @@ If two docs disagree, follow the canonical document listed here for that subject
 1. [../README.md](../README.md)
 2. [../endgame.md](../endgame.md)
 3. [../current_phase.md](../current_phase.md)
-4. [40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md](40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md)
+4. [40_task_briefs/active/task_post_phase_hardening_import_run_finalization_consistency.md](40_task_briefs/active/task_post_phase_hardening_import_run_finalization_consistency.md)
 5. [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
 6. [40_task_briefs/completed/task_phase_08_lineage_and_registry.md](40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
 7. [60_reviews/accepted/review_phase_08_lineage_and_registry.md](60_reviews/accepted/review_phase_08_lineage_and_registry.md)
@@ -165,7 +165,7 @@ Read in this order:
 Read in this order:
 
 1. [../current_phase.md](../current_phase.md)
-2. [40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md](40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md)
+2. [40_task_briefs/active/task_post_phase_hardening_import_run_finalization_consistency.md](40_task_briefs/active/task_post_phase_hardening_import_run_finalization_consistency.md)
 3. [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
 4. [60_reviews/accepted/review_phase_08_lineage_and_registry.md](60_reviews/accepted/review_phase_08_lineage_and_registry.md)
 
@@ -239,7 +239,7 @@ Use this order when documents appear to disagree.
 ## Active Work Surfaces
 
 - current control state: [../current_phase.md](../current_phase.md)
-- active hardening task brief: [40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md](40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md)
+- active hardening task brief: [40_task_briefs/active/task_post_phase_hardening_import_run_finalization_consistency.md](40_task_briefs/active/task_post_phase_hardening_import_run_finalization_consistency.md)
 - last completed phase definition: [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
 - last completed task brief: [40_task_briefs/completed/task_phase_08_lineage_and_registry.md](40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
 - accepted review: [60_reviews/accepted/review_phase_08_lineage_and_registry.md](60_reviews/accepted/review_phase_08_lineage_and_registry.md)

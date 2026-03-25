@@ -9,12 +9,12 @@
 
 ## Active Slice
 
-`post-phase hardening: missing root import_run manifest verification`
+`post-phase hardening: import_run finalization consistency`
 
 - last completed phase doc: [docs/30_build_phases/phase_08_lineage_and_registry.md](docs/30_build_phases/phase_08_lineage_and_registry.md)
 - last completed task brief: [docs/40_task_briefs/completed/task_phase_08_lineage_and_registry.md](docs/40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
 - accepted review: [docs/60_reviews/accepted/review_phase_08_lineage_and_registry.md](docs/60_reviews/accepted/review_phase_08_lineage_and_registry.md)
-- active hardening task brief: [docs/40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md](docs/40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md)
+- active hardening task brief: [docs/40_task_briefs/active/task_post_phase_hardening_import_run_finalization_consistency.md](docs/40_task_briefs/active/task_post_phase_hardening_import_run_finalization_consistency.md)
 
 ## Activation Status
 
@@ -44,7 +44,7 @@ The active control posture is now post-phase project hardening and endgame revie
 
 The currently activated hardening slice is:
 
-- missing root `import_run` manifest verification
+- `import_run` finalization consistency
 
 ### Question Packet Status
 
@@ -94,7 +94,7 @@ Primary implementation surfaces should remain stable unless a real post-acceptan
 Control and support surfaces may also move when needed to keep implementation aligned:
 
 - `current_phase.md`
-- `docs/40_task_briefs/active/task_post_phase_hardening_import_run_root_manifest_verification.md`
+- `docs/40_task_briefs/active/task_post_phase_hardening_import_run_finalization_consistency.md`
 - `docs/30_build_phases/phase_08_lineage_and_registry.md`
 - `docs/40_task_briefs/completed/task_phase_08_lineage_and_registry.md`
 - `docs/60_reviews/accepted/review_phase_08_lineage_and_registry.md`

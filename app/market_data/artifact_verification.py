@@ -347,7 +347,14 @@ def _compute_raw_market_data_batch_manifest_content_hash(
         {
             "artifact_type": manifest["artifact_type"],
             "source_provider_family": manifest["source_provider_family"],
-            "source_object_descriptor_list": manifest["source_object_descriptor_list"],
+            "source_object_descriptor_list": [
+                {
+                    key: value
+                    for key, value in descriptor.items()
+                    if key != "source_object_name"
+                }
+                for descriptor in manifest["source_object_descriptor_list"]
+            ],
         }
     )
 
@@ -361,7 +368,6 @@ def _compute_canonical_bar_set_manifest_content_hash(
             "artifact_type": manifest["artifact_type"],
             "raw_market_data_batch_content_hash": manifest["raw_market_data_batch_content_hash"],
             "canonical_bar_spec_content_hash": manifest["canonical_bar_spec_content_hash"],
-            "source_reference_list": manifest["source_reference_list"],
             "source_observation_count": manifest["source_observation_count"],
             "rejected_row_count_by_reason": manifest["rejected_row_count_by_reason"],
             "duplicate_identical_count": manifest["duplicate_identical_count"],

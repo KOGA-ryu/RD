@@ -348,13 +348,14 @@ def test_raw_batch_centered_read_helpers_return_matching_completed_views_and_can
     )
 
     assert [run_view.import_run.import_batch_id for run_view in matching_run_views] == [
+        "test-raw-batch-filter-003",
         "test-raw-batch-filter-002",
         "test-raw-batch-filter-001",
     ]
-    assert len(matching_canonical_sets) == 2
+    assert len(matching_canonical_sets) == 3
     assert all(summary.raw_market_data_batch_id == shared_raw_batch_id for summary in matching_canonical_sets)
     assert [run_view.import_run.import_batch_id for run_view in limited_matching_run_views] == [
-        "test-raw-batch-filter-002",
+        "test-raw-batch-filter-003",
     ]
 
 
@@ -498,6 +499,66 @@ def test_verify_completed_market_data_runs_checks_recent_completed_run_views(tmp
     assert [verification.import_batch_id for verification in limited_verification_batch.verifications] == [
         "test-market-data-run-batch-002",
     ]
+
+
+def test_verify_completed_market_data_run_view_stays_aligned_with_filename_provenance_normalization(
+    tmp_path: Path,
+) -> None:
+    first_root = tmp_path / "first"
+    first_input_dir = first_root / "input"
+    first_input_dir.mkdir(parents=True)
+    second_root = tmp_path / "second"
+    second_input_dir = second_root / "input"
+    second_input_dir.mkdir(parents=True)
+
+    fixture_path = Path("tests/fixtures/valid_daily.csv")
+    shutil.copy(fixture_path, first_input_dir / "valid_alpha.csv")
+    shutil.copy(fixture_path, second_input_dir / "valid_beta.csv")
+
+    first_db_path = first_root / "stock_data.sqlite3"
+    second_db_path = second_root / "stock_data.sqlite3"
+    run_import(
+        input_dir=str(first_input_dir),
+        db_path=str(first_db_path),
+        schema_path="app/db/schema.sql",
+        import_batch_id="test-market-data-run-verify-filename-001",
+    )
+    run_import(
+        input_dir=str(second_input_dir),
+        db_path=str(second_db_path),
+        schema_path="app/db/schema.sql",
+        import_batch_id="test-market-data-run-verify-filename-002",
+    )
+
+    first_summary = get_import_run_summary(
+        str(first_db_path),
+        "test-market-data-run-verify-filename-001",
+    )
+    second_summary = get_import_run_summary(
+        str(second_db_path),
+        "test-market-data-run-verify-filename-002",
+    )
+    first_verification = verify_completed_market_data_run_view(
+        str(first_db_path),
+        "test-market-data-run-verify-filename-001",
+    )
+    second_verification = verify_completed_market_data_run_view(
+        str(second_db_path),
+        "test-market-data-run-verify-filename-002",
+    )
+    first_verification_batch = verify_completed_market_data_runs(str(first_db_path))
+    second_verification_batch = verify_completed_market_data_runs(str(second_db_path))
+
+    assert first_summary.raw_market_data_batch_id == second_summary.raw_market_data_batch_id
+    assert first_summary.canonical_bar_set_id == second_summary.canonical_bar_set_id
+    assert first_verification is not None
+    assert first_verification.ok is True
+    assert first_verification.issues == ()
+    assert second_verification is not None
+    assert second_verification.ok is True
+    assert second_verification.issues == ()
+    assert first_verification_batch.ok is True
+    assert second_verification_batch.ok is True
 
 
 def test_verify_completed_market_data_run_view_detects_canonical_rows_payload_drift(tmp_path: Path) -> None:

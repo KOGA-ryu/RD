@@ -98,6 +98,13 @@ def run_import(
     progress = ImportRunProgress()
     started_at = _utc_now()
     raw_batch_artifact: dict[str, object] | None = None
+    canonical_bar_set_artifact: dict[str, object] | None = None
+    rejected_raw_row_log_artifact: dict[str, object] | None = None
+    canonical_bar_set_materialized_at: str | None = None
+    rejected_raw_row_log_materialized_at: str | None = None
+    completed_run_committed = False
+    completed_run_completed_at: str | None = None
+    import_run_artifact: dict[str, object] | None = None
 
     with get_connection(db_path) as conn:
         _start_import_run(
@@ -178,19 +185,21 @@ def run_import(
                 status="completed",
                 rejected_entries=progress.committed_rejected_entries,
             )
+            canonical_bar_set_materialized_at = _utc_now()
             register_canonical_bar_set(
                 conn,
                 manifest=canonical_bar_set_artifact["manifest"],
-                materialized_at=_utc_now(),
+                materialized_at=canonical_bar_set_materialized_at,
                 manifest_path=canonical_bar_set_artifact["manifest_path"],
                 rows_path=canonical_bar_set_artifact["rows_path"],
                 producer_run_id=build_import_run_id(import_run_id),
             )
             if rejected_raw_row_log_artifact is not None:
+                rejected_raw_row_log_materialized_at = _utc_now()
                 register_rejected_raw_row_log(
                     conn,
                     manifest=rejected_raw_row_log_artifact["manifest"],
-                    materialized_at=_utc_now(),
+                    materialized_at=rejected_raw_row_log_materialized_at,
                     manifest_path=rejected_raw_row_log_artifact["manifest_path"],
                     entries_path=rejected_raw_row_log_artifact["entries_path"],
                     producer_run_id=build_import_run_id(import_run_id),
@@ -206,6 +215,8 @@ def run_import(
                 completed_at=completed_at,
             )
             conn.commit()
+            completed_run_committed = True
+            completed_run_completed_at = completed_at
             import_run_artifact = materialize_import_run_manifest(
                 db_path=db_path,
                 import_batch_id=import_run_id,
@@ -266,6 +277,44 @@ def run_import(
             conn.commit()
         except Exception as exc:
             conn.rollback()
+            if completed_run_committed:
+                if raw_batch_artifact is not None and completed_run_completed_at is not None:
+                    register_import_run_finished(
+                        conn,
+                        import_batch_id=import_run_id,
+                        raw_market_data_batch_id=str(raw_batch_artifact["raw_market_data_batch_id"]),
+                        canonical_bar_spec=canonical_bar_spec,
+                        status="completed",
+                        failure_class=None,
+                        failure_message=None,
+                        started_at=started_at,
+                        completed_at=completed_run_completed_at,
+                        source_object_count_total=len(raw_market_data_batch.source_objects),
+                        source_object_count_processed=progress.source_object_count_processed,
+                        rows_parsed=progress.rows_parsed,
+                        rows_valid=progress.rows_valid,
+                        rows_invalid=progress.rows_invalid,
+                        rows_inserted=progress.rows_inserted,
+                        rows_duplicates_skipped=progress.rows_duplicates_skipped,
+                        rejected_row_count_total=progress.rows_invalid,
+                        rejected_row_count_by_reason=_rejected_row_count_by_reason(progress.committed_rejected_entries),
+                        duplicate_identical_count=progress.rows_duplicates_skipped,
+                        duplicate_precedence_discard_count=0,
+                        duplicate_conflict_count=0,
+                        canonical_bar_set_id=canonical_bar_set_artifact["canonical_bar_set_id"],
+                        rejected_raw_row_log_id=None if rejected_raw_row_log_artifact is None else rejected_raw_row_log_artifact["rejected_raw_row_log_id"],
+                        content_hash=None if import_run_artifact is None else import_run_artifact["content_hash"],
+                    )
+                    if import_run_artifact is not None:
+                        register_import_run_materialization(
+                            conn,
+                            import_run_id=import_run_artifact["import_run_id"],
+                            manifest_path=import_run_artifact["manifest_path"],
+                            materialized_at=completed_run_completed_at,
+                        )
+                conn.commit()
+                raise
+
             completed_at = _utc_now()
             _finish_import_run(
                 conn=conn,
@@ -277,6 +326,24 @@ def run_import(
                 completed_at=completed_at,
             )
             if raw_batch_artifact is not None:
+                if canonical_bar_set_artifact is not None and canonical_bar_set_materialized_at is not None:
+                    register_canonical_bar_set(
+                        conn,
+                        manifest=canonical_bar_set_artifact["manifest"],
+                        materialized_at=canonical_bar_set_materialized_at,
+                        manifest_path=canonical_bar_set_artifact["manifest_path"],
+                        rows_path=canonical_bar_set_artifact["rows_path"],
+                        producer_run_id=build_import_run_id(import_run_id),
+                    )
+                if rejected_raw_row_log_artifact is not None and rejected_raw_row_log_materialized_at is not None:
+                    register_rejected_raw_row_log(
+                        conn,
+                        manifest=rejected_raw_row_log_artifact["manifest"],
+                        materialized_at=rejected_raw_row_log_materialized_at,
+                        manifest_path=rejected_raw_row_log_artifact["manifest_path"],
+                        entries_path=rejected_raw_row_log_artifact["entries_path"],
+                        producer_run_id=build_import_run_id(import_run_id),
+                    )
                 register_import_run_finished(
                     conn,
                     import_batch_id=import_run_id,
@@ -299,8 +366,8 @@ def run_import(
                     duplicate_identical_count=progress.rows_duplicates_skipped,
                     duplicate_precedence_discard_count=0,
                     duplicate_conflict_count=0,
-                    canonical_bar_set_id=None,
-                    rejected_raw_row_log_id=None,
+                    canonical_bar_set_id=None if canonical_bar_set_artifact is None else canonical_bar_set_artifact["canonical_bar_set_id"],
+                    rejected_raw_row_log_id=None if rejected_raw_row_log_artifact is None else rejected_raw_row_log_artifact["rejected_raw_row_log_id"],
                     content_hash=None,
                 )
             conn.commit()

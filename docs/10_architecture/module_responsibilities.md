@@ -2,7 +2,7 @@
 - canonical_for: module_responsibilities
 - supersedes: none
 - superseded_by: none
-- last_updated: 2026-03-22
+- last_updated: 2026-04-01
 - owner: shared
 
 # Module Responsibilities
@@ -77,6 +77,7 @@ simulation:    simulation_run => durable simulation payload components
 All stage modules may depend on:
 - `app/db`
 - `app/lineage`
+- `app/artifact_paths`
 
 Downstream modules may consume upstream artifacts.
 
@@ -123,6 +124,33 @@ Does not own:
 
 `app/lineage` owns identity, manifest registration, and parent-link truth.
 
+### `app/artifact_paths`
+
+Owns:
+- shared artifact-root and artifact-glob path construction from a configured db path
+- storage-root naming conventions used by stage artifact modules
+
+Does not own:
+- semantic manifest meaning
+- artifact payload schemas
+- stage-specific subdirectory semantics
+
+`app/artifact_paths` exists to keep storage-root construction consistent across stage modules.
+
+### `app/cli`
+
+Owns:
+- argument parsing
+- command dispatch
+- top-level operator-facing entry points
+
+Does not own:
+- business semantics for ingest, backtesting, training, prediction, or simulation
+- artifact payload construction
+- lineage registration
+
+`app/cli` is orchestration glue. It should remain thin and delegate to canonical stage or support modules.
+
 ## Stage Modules
 
 ### `app/market_data`
@@ -152,6 +180,14 @@ This module is the only approved upstream producer of canonical market-data arti
 It owns both the semantic market-data object boundary and the ingest execution lane, but it must keep those two concepts distinct:
 - `canonical_bar_set` is the reusable semantic data artifact
 - `import_run` is the concrete attempt that may materialize it and emit rejection audit output
+
+`app/market_data/tick_staging.py` belongs here as input adaptation logic for tick-flatfile staging. It is application code, not script-owned code.
+
+Operational staging rule:
+- staged outputs must be lane-scoped and immutable by semantics and date
+- semantic corrections must use a fresh DB lane or an explicit replace workflow, never a naive additive re-import into the old lane
+- staged date directories must carry a manifest contract and completion marker so queue runners can distinguish complete outputs from partial debris
+- session-filter scope for `market_hours_only` is defined in `docs/20_contracts/market_session_filter.md`; downstream code must treat that file as the authoritative statement of what the current staging filter does and does not cover
 
 ### `app/feature_store`
 

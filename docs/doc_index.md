@@ -2,7 +2,7 @@
 - canonical_for: doc_index
 - supersedes: none
 - superseded_by: none
-- last_updated: 2026-03-23
+- last_updated: 2026-04-01
 - owner: shared
 
 # Doc Index
@@ -53,34 +53,35 @@ If two docs disagree, follow the canonical document listed here for that subject
 20. [20_contracts/rejected_raw_row_log.md](20_contracts/rejected_raw_row_log.md)
 21. [20_contracts/canonical_bars.md](20_contracts/canonical_bars.md)
 22. [20_contracts/market_data_invariants.md](20_contracts/market_data_invariants.md)
+23. [20_contracts/market_session_filter.md](20_contracts/market_session_filter.md)
 
 ### Reusable ML definition and artifact contracts
 
-23. [20_contracts/feature_spec.md](20_contracts/feature_spec.md)
-24. [20_contracts/feature_store.md](20_contracts/feature_store.md)
-25. [20_contracts/label_spec.md](20_contracts/label_spec.md)
-26. [20_contracts/label_store.md](20_contracts/label_store.md)
-27. [20_contracts/dataset_spec.md](20_contracts/dataset_spec.md)
-28. [20_contracts/split_config.md](20_contracts/split_config.md)
-29. [20_contracts/dataset_builder.md](20_contracts/dataset_builder.md)
-30. [20_contracts/training_spec.md](20_contracts/training_spec.md)
-31. [20_contracts/training_runs.md](20_contracts/training_runs.md)
-32. [20_contracts/prediction_spec.md](20_contracts/prediction_spec.md)
-33. [20_contracts/prediction_artifacts.md](20_contracts/prediction_artifacts.md)
-34. [20_contracts/simulation_spec.md](20_contracts/simulation_spec.md)
-35. [20_contracts/simulation_runs.md](20_contracts/simulation_runs.md)
+24. [20_contracts/feature_spec.md](20_contracts/feature_spec.md)
+25. [20_contracts/feature_store.md](20_contracts/feature_store.md)
+26. [20_contracts/label_spec.md](20_contracts/label_spec.md)
+27. [20_contracts/label_store.md](20_contracts/label_store.md)
+28. [20_contracts/dataset_spec.md](20_contracts/dataset_spec.md)
+29. [20_contracts/split_config.md](20_contracts/split_config.md)
+30. [20_contracts/dataset_builder.md](20_contracts/dataset_builder.md)
+31. [20_contracts/training_spec.md](20_contracts/training_spec.md)
+32. [20_contracts/training_runs.md](20_contracts/training_runs.md)
+33. [20_contracts/prediction_spec.md](20_contracts/prediction_spec.md)
+34. [20_contracts/prediction_artifacts.md](20_contracts/prediction_artifacts.md)
+35. [20_contracts/simulation_spec.md](20_contracts/simulation_spec.md)
+36. [20_contracts/simulation_runs.md](20_contracts/simulation_runs.md)
 
 ### Identity and registry contracts
 
-36. [20_contracts/typed_ids.md](20_contracts/typed_ids.md)
-37. [20_contracts/lineage_registry.md](20_contracts/lineage_registry.md)
+37. [20_contracts/typed_ids.md](20_contracts/typed_ids.md)
+38. [20_contracts/lineage_registry.md](20_contracts/lineage_registry.md)
 
 ### Repo operation
 
-38. [../repo_map.md](../repo_map.md)
-39. [../method.md](../method.md)
-40. [../roadmap.md](../roadmap.md)
-41. [repo_hygiene.md](repo_hygiene.md)
+39. [../repo_map.md](../repo_map.md)
+40. [../method.md](../method.md)
+41. [../roadmap.md](../roadmap.md)
+42. [repo_hygiene.md](repo_hygiene.md)
 
 ## Canonical Docs By Subject
 
@@ -118,6 +119,7 @@ If two docs disagree, follow the canonical document listed here for that subject
 - rejected raw row log: [20_contracts/rejected_raw_row_log.md](20_contracts/rejected_raw_row_log.md)
 - canonical bars: [20_contracts/canonical_bars.md](20_contracts/canonical_bars.md)
 - market data invariants: [20_contracts/market_data_invariants.md](20_contracts/market_data_invariants.md)
+- market session filter: [20_contracts/market_session_filter.md](20_contracts/market_session_filter.md)
 
 ### Reusable ML definition contracts
 

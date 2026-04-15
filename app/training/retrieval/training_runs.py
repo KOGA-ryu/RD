@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 
 from app.db.connection import get_connection
-from app.training.artifact_models import ModelArtifactSummary, TrainingMetric, TrainingRunSummary
-from app.training.artifacts import get_model_artifact_summary, get_training_run_summary
+from app.training.artifact_models import ModelArtifactSummary, TrainingDiagnostics, TrainingMetric, TrainingRunSummary
+from app.training.artifacts import get_model_artifact_summary, get_training_run_diagnostics, get_training_run_summary
 
 
 def get_training_run(db_path: str, training_run_id: str) -> TrainingRunSummary | None:
@@ -43,6 +43,14 @@ def get_training_run_metrics(
     with get_connection(db_path) as conn:
         rows = conn.execute(query, tuple(params)).fetchall()
     return [TrainingMetric(**dict(row)) for row in rows]
+
+
+def get_training_run_diagnostics_summary(db_path: str, training_run_id: str) -> TrainingDiagnostics | None:
+    _validate_training_run_id(training_run_id)
+    payload = get_training_run_diagnostics(db_path, training_run_id)
+    if payload is None:
+        return None
+    return TrainingDiagnostics(training_run_id=training_run_id, payload=payload)
 
 
 def get_model_artifact(db_path: str, model_artifact_id: str) -> ModelArtifactSummary | None:
@@ -131,6 +139,7 @@ def _validate_model_artifact_id(model_artifact_id: str) -> None:
 __all__ = [
     "get_model_artifact",
     "get_training_run",
+    "get_training_run_diagnostics_summary",
     "get_training_run_metrics",
     "list_model_artifacts_for_training_run",
     "list_training_runs_for_dataset_build",

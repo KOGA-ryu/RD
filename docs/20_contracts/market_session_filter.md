@@ -3,7 +3,7 @@
 - supersedes: none
 - superseded_by: none
 - last_updated: 2026-04-01
-- owner: market_data
+- owner: shared
 
 # Market Session Filter
 

@@ -5,15 +5,20 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from app.artifact_paths import get_artifact_root
 from app.dataset_builder.artifact_models import DatasetBuildSummary, DatasetFoldMembership, DatasetRow
 from app.dataset_builder.dataset_spec import get_dataset_spec
 from app.dataset_builder.ids import build_dataset_build_id, dataset_build_content_hash_from_id
-from app.dataset_builder.split_config import get_split_config
-from app.market_data.ids import sha256_json
+from app.dataset_builder.split_config import get_split_config, split_config_from_payload
+from app.hash_utils import sha256_json
 
 
 def get_dataset_builder_artifact_root(db_path: str) -> Path:
-    return Path(db_path).resolve().parent / "dataset_builder_artifacts"
+    return get_artifact_root(db_path, "dataset_builder_artifacts")
+
+
+def get_dataset_artifact_root(db_path: str) -> Path:
+    return get_dataset_builder_artifact_root(db_path)
 
 
 def get_dataset_build_manifest(db_path: str, dataset_build_id: str) -> dict[str, Any]:
@@ -24,7 +29,11 @@ def get_dataset_build_manifest(db_path: str, dataset_build_id: str) -> dict[str,
 def get_dataset_build_summary(db_path: str, dataset_build_id: str) -> DatasetBuildSummary:
     manifest = get_dataset_build_manifest(db_path, dataset_build_id)
     dataset_spec = get_dataset_spec(manifest["dataset_spec_id"])
-    split_config = get_split_config(manifest["split_config_id"])
+    split_config = (
+        split_config_from_payload(manifest["split_config"], version=manifest["split_config_version"])
+        if "split_config" in manifest
+        else get_split_config(manifest["split_config_id"])
+    )
     return DatasetBuildSummary(
         dataset_build_id=manifest["dataset_build_id"],
         dataset_spec_id=manifest["dataset_spec_id"],
@@ -33,7 +42,8 @@ def get_dataset_build_summary(db_path: str, dataset_build_id: str) -> DatasetBui
         split_config=split_config,
         feature_set_id=manifest["feature_set_id"],
         label_set_id=manifest["label_set_id"],
-        canonical_bar_set_id=manifest["canonical_bar_set_id"],
+        market_data_parent_id=manifest.get("market_data_parent_id", manifest["canonical_bar_set_id"]),
+        canonical_bar_set_id=manifest.get("canonical_bar_set_id"),
         timeframe=manifest["timeframe"],
         feature_column_list=tuple(manifest["feature_column_list"]),
         label_column_list=tuple(manifest["label_column_list"]),
@@ -64,7 +74,17 @@ def list_dataset_build_primary_rows(db_path: str, dataset_build_id: str) -> list
             f__return_5=float(row["f__return_5"]),
             f__rolling_mean_5=float(row["f__rolling_mean_5"]),
             f__rolling_std_5=float(row["f__rolling_std_5"]),
-            y__forward_return_5=float(row["y__forward_return_5"]),
+            y__forward_return_5=(
+                None if row.get("y__forward_return_5") is None else float(row["y__forward_return_5"])
+            ),
+            y__forward_return_20=(
+                None if row.get("y__forward_return_20") is None else float(row["y__forward_return_20"])
+            ),
+            y__action_hold_monthly_return=(
+                None
+                if row.get("y__action_hold_monthly_return") is None
+                else float(row["y__action_hold_monthly_return"])
+            ),
         )
         for row in _list_dataset_build_primary_row_payloads(db_path, dataset_build_id)
     ]
@@ -104,9 +124,11 @@ def write_dataset_build_artifact(
     dataset_spec_version: str,
     split_config_id: str,
     split_config_version: str,
+    split_config: dict[str, object],
     feature_set_id: str,
     label_set_id: str,
-    canonical_bar_set_id: str,
+    market_data_parent_id: str,
+    canonical_bar_set_id: str | None,
     timeframe: str,
     feature_column_list: list[str],
     label_column_list: list[str],
@@ -129,8 +151,10 @@ def write_dataset_build_artifact(
         "dataset_spec_version": dataset_spec_version,
         "split_config_id": split_config_id,
         "split_config_version": split_config_version,
+        "split_config": split_config,
         "feature_set_id": feature_set_id,
         "label_set_id": label_set_id,
+        "market_data_parent_id": market_data_parent_id,
         "canonical_bar_set_id": canonical_bar_set_id,
         "timeframe": timeframe,
         "feature_column_list": feature_column_list,
@@ -157,6 +181,7 @@ def write_dataset_build_artifact(
             "split_config_id": split_config_id,
             "feature_set_id": feature_set_id,
             "label_set_id": label_set_id,
+            "market_data_parent_id": market_data_parent_id,
             "canonical_bar_set_id": canonical_bar_set_id,
             "timeframe": timeframe,
             "feature_column_list": feature_column_list,
@@ -266,6 +291,7 @@ def _semantic_fold_membership_payload(row: dict[str, object]) -> dict[str, objec
 
 
 __all__ = [
+    "get_dataset_artifact_root",
     "get_dataset_build_manifest",
     "get_dataset_build_summary",
     "get_dataset_builder_artifact_root",

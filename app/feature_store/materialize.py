@@ -8,25 +8,34 @@ from app.db.connection import get_connection
 from app.feature_store.artifacts import write_feature_set_artifact
 from app.feature_store.feature_spec import FeatureSpec, get_default_feature_spec, get_feature_spec
 from app.feature_store.serialization import canonicalize_feature_float
-from app.market_data.artifacts import get_canonical_bar_set_manifest_by_id, list_canonical_bar_set_rows
-from app.market_data.lineage_registry import register_feature_set, register_feature_spec
+from app.lineage import register_feature_set, register_feature_spec
 
 
 def materialize_feature_set(
     *,
     db_path: str,
-    canonical_bar_set_id: str,
+    market_data_parent_id: str | None = None,
+    canonical_bar_set_id: str | None = None,
     feature_spec_id: str | None = None,
 ) -> dict[str, Any]:
+    if bool(market_data_parent_id) == bool(canonical_bar_set_id):
+        raise ValueError("exactly one of market_data_parent_id or canonical_bar_set_id is required")
+    resolved_market_data_parent_id = (
+        canonical_bar_set_id if canonical_bar_set_id is not None else market_data_parent_id
+    )
     feature_spec = (
         get_default_feature_spec()
         if feature_spec_id is None
         else get_feature_spec(feature_spec_id)
     )
-    canonical_manifest = get_canonical_bar_set_manifest_by_id(db_path, canonical_bar_set_id)
-    _validate_canonical_parent(canonical_manifest, feature_spec)
+    from app.market_data.artifacts import (
+        get_market_data_parent_manifest_by_id,
+        list_market_data_parent_rows_by_id,
+    )
+    parent_manifest = get_market_data_parent_manifest_by_id(db_path, resolved_market_data_parent_id)
+    _validate_canonical_parent(parent_manifest, feature_spec)
 
-    canonical_rows = list_canonical_bar_set_rows(db_path, canonical_manifest["content_hash"])
+    canonical_rows = list_market_data_parent_rows_by_id(db_path, resolved_market_data_parent_id)
     semantic_row_payloads, excluded_row_count_total = _build_feature_row_payloads(canonical_rows, feature_spec)
     excluded_row_count_by_reason = (
         {} if excluded_row_count_total == 0 else {"insufficient_history": excluded_row_count_total}
@@ -35,7 +44,8 @@ def materialize_feature_set(
 
     artifact = write_feature_set_artifact(
         db_path=db_path,
-        canonical_bar_set_id=canonical_bar_set_id,
+        market_data_parent_id=resolved_market_data_parent_id,
+        canonical_bar_set_id=None if resolved_market_data_parent_id.startswith("mhs_") else resolved_market_data_parent_id,
         feature_spec_id=feature_spec.feature_spec_id,
         feature_spec_version=feature_spec.version,
         timeframe=feature_spec.timeframe,
@@ -76,8 +86,8 @@ def materialize_feature_set(
 
 
 def _validate_canonical_parent(canonical_manifest: dict[str, Any], feature_spec: FeatureSpec) -> None:
-    if canonical_manifest["artifact_type"] != "canonical_bar_set":
-        raise ValueError("canonical parent must be a canonical_bar_set")
+    if canonical_manifest["artifact_type"] not in {"canonical_bar_set", "market_history_slice"}:
+        raise ValueError("market-data parent must be a canonical_bar_set or market_history_slice")
 
     expected_fields = feature_spec.payload["required_canonical_bar_manifest_fields"]
     for field_name, expected_value in expected_fields.items():

@@ -2,7 +2,7 @@
 - canonical_for: prediction_artifacts_contract
 - supersedes: none
 - superseded_by: none
-- last_updated: 2026-03-22
+- last_updated: 2026-04-13
 - owner: shared
 
 # Contract: Prediction Artifacts
@@ -241,6 +241,30 @@ The execution-derived semantic manifest for `prediction_artifact` must include:
 - `content_hash`
 
 `content_hash` must be computed from a deterministic canonical serialization of emitted rows plus deterministic manifest inputs.
+
+## Rule-Strategy Provenance Extension
+
+For current `rule_strategy` prediction artifacts, the manifest must carry explicit research-backed semantics for newly written artifacts:
+
+- `momentum_formula_family`
+- `gate_formula_family`
+
+Current frozen values are:
+
+- `momentum_formula_family = 12_1_skip_1m`
+- `gate_formula_family = none | spy_close_gt_sma10_month_sma`
+
+Legacy readability rules are narrower than normal convenience defaults:
+
+- known current variants may be normalized at read/report time only when the full prediction-side research field set is absent
+- partial presence is unresolved
+- unknown variants must not be guessed into validity
+
+Read/report surfaces should expose:
+
+- `provenance_resolution = explicit | normalized_legacy | unresolved`
+
+Legacy normalization must not be treated as if those fields had originally been stored for content-hash purposes.
 
 ## Optional Runtime Audit Metadata
 

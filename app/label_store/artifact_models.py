@@ -15,7 +15,9 @@ class LabelRow:
     label_window_end_ts: str
     label_spec_id: str
     label_spec_version: str
-    forward_return_5: float
+    forward_return_5: float | None
+    forward_return_20: float | None
+    action_hold_monthly_return: float | None
 
 
 @dataclass(frozen=True)
@@ -23,7 +25,8 @@ class LabelSetSummary:
     label_set_id: str
     label_spec_id: str
     label_spec: LabelSpec
-    canonical_bar_set_id: str
+    market_data_parent_id: str
+    canonical_bar_set_id: str | None
     timeframe: str
     label_column_list: tuple[str, ...]
     source_observation_count: int

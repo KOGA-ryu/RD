@@ -15,3 +15,5 @@ class PriceBar:
     volume: int
     source: str
     import_batch_id: str
+    adj_close: float | None = None
+    adjustment_source_semantics: str = "none_raw"

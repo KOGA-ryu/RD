@@ -5,8 +5,8 @@ from app.label_store.artifact_models import LabelSetVerification, LabelSetVerifi
 from app.label_store.artifacts import _list_label_set_row_payloads, get_label_set_manifest, get_label_set_summary
 from app.label_store.ids import label_set_content_hash_from_id
 from app.label_store.serialization import canonicalize_label_float
-from app.market_data.ids import sha256_json
-from app.market_data.lineage_registry import list_lineage_children
+from app.hash_utils import sha256_json
+from app.lineage import list_lineage_children
 
 
 def verify_label_set(db_path: str, label_set_id: str) -> LabelSetVerification | None:
@@ -25,6 +25,10 @@ def verify_label_set(db_path: str, label_set_id: str) -> LabelSetVerification | 
 
     if summary.label_set_id != manifest["label_set_id"]:
         issues.append("label set summary label_set_id does not match manifest")
+    if summary.market_data_parent_id != manifest.get("market_data_parent_id", manifest["canonical_bar_set_id"]):
+        issues.append("label set summary market_data_parent_id does not match manifest")
+    if summary.canonical_bar_set_id != manifest.get("canonical_bar_set_id"):
+        issues.append("label set summary canonical_bar_set_id does not match manifest")
     if summary.emitted_row_count != manifest["emitted_row_count"]:
         issues.append("label set summary emitted_row_count does not match manifest")
     if summary.excluded_row_count_total != manifest["excluded_row_count_total"]:
@@ -40,8 +44,9 @@ def verify_label_set(db_path: str, label_set_id: str) -> LabelSetVerification | 
     lineage_parents = _get_parent_map(db_path, label_set_id)
     if lineage_parents.get("label_spec_id") != manifest["label_spec_id"]:
         issues.append("label set lineage label_spec_id does not match manifest")
-    if lineage_parents.get("canonical_bar_set_id") != manifest["canonical_bar_set_id"]:
-        issues.append("label set lineage canonical_bar_set_id does not match manifest")
+    expected_parent_role = "canonical_bar_set_id" if manifest.get("canonical_bar_set_id") is not None else "market_data_parent_id"
+    if lineage_parents.get(expected_parent_role) != manifest.get("market_data_parent_id", manifest["canonical_bar_set_id"]):
+        issues.append(f"label set lineage {expected_parent_role} does not match manifest")
 
     return LabelSetVerification(label_set_id=label_set_id, ok=not issues, issues=tuple(issues))
 
@@ -104,6 +109,7 @@ def _compute_label_set_manifest_content_hash(
         {
             "artifact_type": manifest["artifact_type"],
             "label_spec_id": manifest["label_spec_id"],
+            "market_data_parent_id": manifest.get("market_data_parent_id", manifest["canonical_bar_set_id"]),
             "canonical_bar_set_id": manifest["canonical_bar_set_id"],
             "timeframe": manifest["timeframe"],
             "label_column_list": manifest["label_column_list"],
@@ -136,7 +142,9 @@ def _list_label_row_payloads_from_db(db_path: str, label_set_id: str) -> list[di
                 label_window_end_ts,
                 label_spec_id,
                 label_spec_version,
-                forward_return_5
+                forward_return_5,
+                forward_return_20,
+                action_hold_monthly_return
             FROM label_rows
             WHERE label_set_id = ?
             ORDER BY ticker ASC, timeframe ASC, as_of_ts ASC
@@ -154,7 +162,13 @@ def _list_label_row_payloads_from_db(db_path: str, label_set_id: str) -> list[di
             "label_window_end_ts": row["label_window_end_ts"],
             "label_spec_id": row["label_spec_id"],
             "label_spec_version": row["label_spec_version"],
-            "forward_return_5": canonicalize_label_float(row["forward_return_5"]),
+            "forward_return_5": None if row["forward_return_5"] is None else canonicalize_label_float(row["forward_return_5"]),
+            "forward_return_20": None if row["forward_return_20"] is None else canonicalize_label_float(row["forward_return_20"]),
+            "action_hold_monthly_return": (
+                None
+                if row["action_hold_monthly_return"] is None
+                else canonicalize_label_float(row["action_hold_monthly_return"])
+            ),
         }
         for row in rows
     ]

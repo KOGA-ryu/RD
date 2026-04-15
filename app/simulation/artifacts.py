@@ -5,14 +5,24 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from app.artifact_paths import get_artifact_root
 from app.market_data.ids import sha256_json
+from app.ml_strategy_registry import (
+    resolve_ml_promotion_lane_fields,
+    resolve_ml_simulation_provenance,
+    resolve_ml_strategy_variant,
+)
+from app.rule_strategy_registry import (
+    resolve_rule_promotion_lane_fields,
+    resolve_simulation_research_provenance,
+)
 from app.simulation.artifact_models import SimulationRunSummary
 from app.simulation.ids import _validate_prefixed_id
 from app.simulation.simulation_spec import get_simulation_spec
 
 
 def get_simulation_artifact_root(db_path: str) -> Path:
-    return Path(db_path).resolve().parent / "simulation_artifacts"
+    return get_artifact_root(db_path, "simulation_artifacts")
 
 
 def get_simulation_run_manifest(db_path: str, simulation_run_id: str) -> dict[str, Any]:
@@ -24,6 +34,29 @@ def get_simulation_run_summary(db_path: str, simulation_run_id: str) -> Simulati
     _validate_prefixed_id(simulation_run_id, "srun_", "simulation_run_id")
     manifest = get_simulation_run_manifest(db_path, simulation_run_id)
     simulation_spec = get_simulation_spec(manifest["simulation_spec_id"])
+    research_provenance = (
+        resolve_ml_simulation_provenance(manifest)
+        if resolve_ml_strategy_variant(manifest) is not None
+        else resolve_simulation_research_provenance(manifest)
+    )
+    resolved_cost_application_truth = (
+        research_provenance.get("cost_application_truth")
+        if manifest.get("prediction_source_family") in {"rule_strategy", "rule_baseline", "trained_model"}
+        else manifest.get("cost_application_truth")
+    )
+    lane_fields = (
+        resolve_ml_promotion_lane_fields(manifest)
+        if resolve_ml_strategy_variant(manifest) is not None
+        else (
+            resolve_rule_promotion_lane_fields(manifest)
+            if manifest.get("prediction_source_family") in {"rule_strategy", "rule_baseline"}
+            else {
+                "promotion_lane_role": None,
+                "promotion_lane_role_resolution": None,
+                "promotion_endpoint_selectable": None,
+            }
+        )
+    )
     return SimulationRunSummary(
         simulation_run_id=manifest["simulation_run_id"],
         prediction_artifact_id=manifest["prediction_artifact_id"],
@@ -34,10 +67,32 @@ def get_simulation_run_summary(db_path: str, simulation_run_id: str) -> Simulati
         simulation_spec_id=manifest["simulation_spec_id"],
         simulation_spec=simulation_spec,
         canonical_bar_set_id=manifest["canonical_bar_set_id"],
+        market_data_parent_id=manifest.get("market_data_parent_id"),
         input_row_selector=manifest["input_row_selector"],
         fold_handling_mode=manifest["fold_handling_mode"],
         capital_reset_policy=manifest["capital_reset_policy"],
         prediction_column_list=tuple(manifest["prediction_column_list"]),
+        prediction_source_family=manifest.get("prediction_source_family"),
+        rule_strategy_variant=manifest.get("rule_strategy_variant", manifest.get("rule_baseline_recipe")),
+        ml_strategy_variant=resolve_ml_strategy_variant(manifest),
+        promotion_lane_role=lane_fields["promotion_lane_role"],
+        promotion_lane_role_resolution=lane_fields["promotion_lane_role_resolution"],
+        ml_score_usage_semantics=manifest.get("ml_score_usage_semantics"),
+        missing_prediction_policy=manifest.get("missing_prediction_policy"),
+        strategy_validity_truth=manifest.get("strategy_validity_truth"),
+        label_formula_family=manifest.get("label_formula_family"),
+        target_horizon_family=manifest.get("target_horizon_family"),
+        target_horizon_bars=manifest.get("target_horizon_bars"),
+        target_alignment_truth=manifest.get("target_alignment_truth"),
+        evaluation_family=manifest.get("evaluation_family"),
+        valuation_convention=manifest.get("valuation_convention"),
+        score_semantics=manifest.get("score_semantics"),
+        regime_gate_semantics=manifest.get("regime_gate_semantics"),
+        gate_benchmark_symbol=manifest.get("gate_benchmark_symbol"),
+        gate_rule=manifest.get("gate_rule"),
+        turnover_policy_family=manifest.get("turnover_policy_family"),
+        entry_rank_threshold=manifest.get("entry_rank_threshold"),
+        exit_rank_threshold=manifest.get("exit_rank_threshold"),
         action_timing_policy=manifest["action_timing_policy"],
         decision_rule_family=manifest["decision_rule_family"],
         sizing_policy=manifest["sizing_policy"],
@@ -62,6 +117,33 @@ def get_simulation_run_summary(db_path: str, simulation_run_id: str) -> Simulati
         rejected_order_count_total=manifest["rejected_order_count_total"],
         fill_count_total=manifest["fill_count_total"],
         trade_count_total=manifest["trade_count_total"],
+        benchmark_symbol=manifest.get("benchmark_symbol"),
+        basket_target_count=manifest.get("basket_target_count"),
+        price_basis_truth=manifest.get("price_basis_truth"),
+        benchmark_price_basis_truth=manifest.get("benchmark_price_basis_truth", manifest.get("price_basis_truth")),
+        temporal_evaluation_mode=manifest.get("temporal_evaluation_mode"),
+        decision_clock=manifest.get("decision_clock"),
+        momentum_formula_family=research_provenance.get("momentum_formula_family"),
+        gate_formula_family=research_provenance.get("gate_formula_family"),
+        cost_application_truth=resolved_cost_application_truth,
+        provenance_resolution=str(research_provenance["provenance_resolution"]),
+        adjusted_verification_status=manifest.get("adjusted_verification_status"),
+        adjusted_verification_reason=manifest.get("adjusted_verification_reason"),
+        classification_truth_status=manifest.get("classification_truth_status"),
+        promotion_readiness_status=manifest.get("promotion_readiness_status"),
+        promotion_blocker_families=manifest.get("promotion_blocker_families"),
+        promotion_blockers_by_family=manifest.get("promotion_blockers_by_family"),
+        promotion_blockers=manifest.get("promotion_blockers"),
+        benchmark_actionability_status=manifest.get("benchmark_actionability_status"),
+        benchmark_actionability_reason=manifest.get("benchmark_actionability_reason"),
+        walk_forward_fold_manifest=manifest.get("walk_forward_fold_manifest"),
+        walk_forward_fold_manifest_content_hash=manifest.get("walk_forward_fold_manifest_content_hash"),
+        walk_forward_fold_policy_hash=manifest.get("walk_forward_fold_policy_hash"),
+        candidate_fold_count=manifest.get("candidate_fold_count"),
+        realized_fold_count=manifest.get("realized_fold_count"),
+        classification_registry_version=manifest.get("classification_registry_version"),
+        classification_registry_mode=manifest.get("classification_registry_mode"),
+        classification_registry_hash=manifest.get("classification_registry_hash"),
         portfolio_start_ts=manifest["portfolio_start_ts"],
         portfolio_end_ts=manifest["portfolio_end_ts"],
         content_hash=manifest["content_hash"],
@@ -187,15 +269,18 @@ def build_simulation_run_content_hash(
     *,
     prediction_artifact_id: str,
     prediction_run_id: str,
-    model_artifact_id: str,
-    training_run_id: str,
-    dataset_build_id: str,
+    model_artifact_id: str | None,
+    training_run_id: str | None,
+    dataset_build_id: str | None,
     simulation_spec_id: str,
     canonical_bar_set_id: str,
+    market_data_parent_id: str | None,
     input_row_selector: dict[str, object],
     fold_handling_mode: str,
     capital_reset_policy: str,
     prediction_column_list: list[str],
+    prediction_source_family: str | None,
+    score_semantics: str | None,
     action_timing_policy: str,
     decision_rule_family: str,
     sizing_policy: dict[str, object],
@@ -220,6 +305,10 @@ def build_simulation_run_content_hash(
     rejected_order_count_total: int,
     fill_count_total: int,
     trade_count_total: int,
+    benchmark_symbol: str | None,
+    basket_target_count: int | None,
+    price_basis_truth: str | None,
+    temporal_evaluation_mode: str | None,
     portfolio_start_ts: str,
     portfolio_end_ts: str,
     decision_payloads: list[dict[str, object]],
@@ -229,6 +318,7 @@ def build_simulation_run_content_hash(
     position_payloads: list[dict[str, object]],
     portfolio_payloads: list[dict[str, object]],
     summary_metrics_payload: list[dict[str, object]],
+    extra_manifest_fields: dict[str, object] | None = None,
 ) -> str:
     return sha256_json(
         {
@@ -239,10 +329,13 @@ def build_simulation_run_content_hash(
             "dataset_build_id": dataset_build_id,
             "simulation_spec_id": simulation_spec_id,
             "canonical_bar_set_id": canonical_bar_set_id,
+            "market_data_parent_id": market_data_parent_id,
             "input_row_selector": input_row_selector,
             "fold_handling_mode": fold_handling_mode,
             "capital_reset_policy": capital_reset_policy,
             "prediction_column_list": prediction_column_list,
+            "prediction_source_family": prediction_source_family,
+            "score_semantics": score_semantics,
             "action_timing_policy": action_timing_policy,
             "decision_rule_family": decision_rule_family,
             "sizing_policy": sizing_policy,
@@ -267,6 +360,10 @@ def build_simulation_run_content_hash(
             "rejected_order_count_total": rejected_order_count_total,
             "fill_count_total": fill_count_total,
             "trade_count_total": trade_count_total,
+            "benchmark_symbol": benchmark_symbol,
+            "basket_target_count": basket_target_count,
+            "price_basis_truth": price_basis_truth,
+            "temporal_evaluation_mode": temporal_evaluation_mode,
             "portfolio_start_ts": portfolio_start_ts,
             "portfolio_end_ts": portfolio_end_ts,
             "decision_log": decision_payloads,
@@ -276,6 +373,7 @@ def build_simulation_run_content_hash(
             "position_timeseries": position_payloads,
             "portfolio_timeseries": portfolio_payloads,
             "summary_metrics": summary_metrics_payload,
+            "extra_manifest_fields": {} if extra_manifest_fields is None else extra_manifest_fields,
         }
     )
 

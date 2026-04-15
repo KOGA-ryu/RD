@@ -1,15 +1,19 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 from typing import Any
 
-from app.market_data.ids import sha256_json
 from app.training.ids import build_training_spec_id
+from app.ml_strategy_registry import get_ml_strategy_profile
 
 
 @dataclass(frozen=True)
 class TrainingSpec:
     version: str = "v1"
+    target_family: str = "forward_return"
+    target_horizon_bars: int | None = 5
 
     @property
     def training_spec_id(self) -> str:
@@ -17,7 +21,9 @@ class TrainingSpec:
 
     @property
     def content_hash(self) -> str:
-        return sha256_json(self.payload)
+        return hashlib.sha256(
+            json.dumps(self.payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+        ).hexdigest()
 
     @property
     def feature_column_list(self) -> tuple[str, ...]:
@@ -32,7 +38,13 @@ class TrainingSpec:
 
     @property
     def target_column_list(self) -> tuple[str, ...]:
-        return ("y__forward_return_5",)
+        if self.target_family == "forward_return":
+            if self.target_horizon_bars is None:
+                raise ValueError("target_horizon_bars is required for forward_return training")
+            return (f"y__forward_return_{self.target_horizon_bars}",)
+        if self.target_family == "action_hold_monthly":
+            return ("y__action_hold_monthly_return",)
+        raise ValueError(f"unsupported training target_family: {self.target_family}")
 
     @property
     def payload(self) -> dict[str, Any]:
@@ -75,19 +87,31 @@ class TrainingSpec:
         }
 
 
-def get_default_training_spec() -> TrainingSpec:
-    return TrainingSpec()
+def get_default_training_spec(*, target_horizon_bars: int = 5) -> TrainingSpec:
+    return TrainingSpec(target_family="forward_return", target_horizon_bars=target_horizon_bars)
+
+
+def get_default_ml_strategy_training_spec(*, ml_strategy_variant: str) -> TrainingSpec:
+    profile = get_ml_strategy_profile(ml_strategy_variant)
+    if profile.target_horizon_family == "monthly_rebalance_action_aligned":
+        return TrainingSpec(target_family="action_hold_monthly", target_horizon_bars=None)
+    return TrainingSpec(target_family="forward_return", target_horizon_bars=profile.target_horizon_bars)
 
 
 def get_training_spec(training_spec_id: str) -> TrainingSpec:
-    default_spec = get_default_training_spec()
-    if training_spec_id != default_spec.training_spec_id:
-        raise KeyError(f"unknown training_spec_id: {training_spec_id}")
-    return default_spec
+    for future_bars in (5, 20):
+        candidate = get_default_training_spec(target_horizon_bars=future_bars)
+        if training_spec_id == candidate.training_spec_id:
+            return candidate
+    candidate = TrainingSpec(target_family="action_hold_monthly", target_horizon_bars=None)
+    if training_spec_id == candidate.training_spec_id:
+        return candidate
+    raise KeyError(f"unknown training_spec_id: {training_spec_id}")
 
 
 __all__ = [
     "TrainingSpec",
     "get_default_training_spec",
+    "get_default_ml_strategy_training_spec",
     "get_training_spec",
 ]

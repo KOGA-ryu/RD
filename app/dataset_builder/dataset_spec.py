@@ -1,15 +1,19 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 from typing import Any
 
 from app.dataset_builder.ids import build_dataset_spec_id
-from app.market_data.ids import sha256_json
+from app.ml_strategy_registry import get_ml_strategy_profile
 
 
 @dataclass(frozen=True)
 class DatasetSpec:
     version: str = "v1"
+    target_family: str = "forward_return"
+    target_horizon_bars: int | None = 5
 
     @property
     def dataset_spec_id(self) -> str:
@@ -17,7 +21,9 @@ class DatasetSpec:
 
     @property
     def content_hash(self) -> str:
-        return sha256_json(self.payload)
+        return hashlib.sha256(
+            json.dumps(self.payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+        ).hexdigest()
 
     @property
     def feature_column_list(self) -> tuple[str, ...]:
@@ -32,7 +38,13 @@ class DatasetSpec:
 
     @property
     def label_column_list(self) -> tuple[str, ...]:
-        return ("forward_return_5",)
+        if self.target_family == "forward_return":
+            if self.target_horizon_bars is None:
+                raise ValueError("target_horizon_bars is required for forward_return datasets")
+            return (f"forward_return_{self.target_horizon_bars}",)
+        if self.target_family == "action_hold_monthly":
+            return ("action_hold_monthly_return",)
+        raise ValueError(f"unsupported dataset target_family: {self.target_family}")
 
     @property
     def payload(self) -> dict[str, Any]:
@@ -58,7 +70,11 @@ class DatasetSpec:
             "row_universe_rule": "all_rows_from_compatible_parents",
             "row_filter_rule_set": "none",
             "null_policy": "exclude_if_required_feature_or_label_missing",
-            "row_eligibility_policy": "strict_inner_join_presence_and_null_policy",
+            "row_eligibility_policy": (
+                "strict_inner_join_presence_null_policy_and_full_action_window_containment"
+                if self.target_family == "action_hold_monthly"
+                else "strict_inner_join_presence_and_null_policy"
+            ),
             "duplicate_key_policy": "fail",
             "output_column_naming_policy": {
                 "feature_prefix": "f__",
@@ -72,19 +88,31 @@ class DatasetSpec:
         }
 
 
-def get_default_dataset_spec() -> DatasetSpec:
-    return DatasetSpec()
+def get_default_dataset_spec(*, target_horizon_bars: int = 5) -> DatasetSpec:
+    return DatasetSpec(target_family="forward_return", target_horizon_bars=target_horizon_bars)
+
+
+def get_default_ml_strategy_dataset_spec(*, ml_strategy_variant: str) -> DatasetSpec:
+    profile = get_ml_strategy_profile(ml_strategy_variant)
+    if profile.target_horizon_family == "monthly_rebalance_action_aligned":
+        return DatasetSpec(target_family="action_hold_monthly", target_horizon_bars=None)
+    return DatasetSpec(target_family="forward_return", target_horizon_bars=profile.target_horizon_bars)
 
 
 def get_dataset_spec(dataset_spec_id: str) -> DatasetSpec:
-    default_spec = get_default_dataset_spec()
-    if dataset_spec_id != default_spec.dataset_spec_id:
-        raise KeyError(f"unknown dataset_spec_id: {dataset_spec_id}")
-    return default_spec
+    for future_bars in (5, 20):
+        candidate = get_default_dataset_spec(target_horizon_bars=future_bars)
+        if dataset_spec_id == candidate.dataset_spec_id:
+            return candidate
+    candidate = DatasetSpec(target_family="action_hold_monthly", target_horizon_bars=None)
+    if dataset_spec_id == candidate.dataset_spec_id:
+        return candidate
+    raise KeyError(f"unknown dataset_spec_id: {dataset_spec_id}")
 
 
 __all__ = [
     "DatasetSpec",
     "get_dataset_spec",
     "get_default_dataset_spec",
+    "get_default_ml_strategy_dataset_spec",
 ]

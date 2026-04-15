@@ -9,8 +9,8 @@ from app.feature_store.artifacts import (
 )
 from app.feature_store.ids import feature_set_content_hash_from_id
 from app.feature_store.retrieval import get_feature_rows
-from app.market_data.ids import sha256_json
-from app.market_data.lineage_registry import list_lineage_children
+from app.hash_utils import sha256_json
+from app.lineage import list_lineage_children
 
 
 def verify_feature_set(
@@ -38,7 +38,9 @@ def verify_feature_set(
         issues.append("feature set summary feature_set_id does not match manifest")
     if summary.feature_spec_id != manifest["feature_spec_id"]:
         issues.append("feature set summary feature_spec_id does not match manifest")
-    if summary.canonical_bar_set_id != manifest["canonical_bar_set_id"]:
+    if summary.market_data_parent_id != manifest.get("market_data_parent_id", manifest["canonical_bar_set_id"]):
+        issues.append("feature set summary market_data_parent_id does not match manifest")
+    if summary.canonical_bar_set_id != manifest.get("canonical_bar_set_id"):
         issues.append("feature set summary canonical_bar_set_id does not match manifest")
     if summary.emitted_row_count != manifest["emitted_row_count"]:
         issues.append("feature set summary emitted_row_count does not match manifest")
@@ -55,8 +57,9 @@ def verify_feature_set(
     lineage_parents = _get_parent_map(db_path, feature_set_id)
     if lineage_parents.get("feature_spec_id") != manifest["feature_spec_id"]:
         issues.append("feature set lineage feature_spec_id does not match manifest")
-    if lineage_parents.get("canonical_bar_set_id") != manifest["canonical_bar_set_id"]:
-        issues.append("feature set lineage canonical_bar_set_id does not match manifest")
+    expected_parent_role = "canonical_bar_set_id" if manifest.get("canonical_bar_set_id") is not None else "market_data_parent_id"
+    if lineage_parents.get(expected_parent_role) != manifest.get("market_data_parent_id", manifest["canonical_bar_set_id"]):
+        issues.append(f"feature set lineage {expected_parent_role} does not match manifest")
 
     return FeatureSetVerification(
         feature_set_id=feature_set_id,
@@ -127,6 +130,7 @@ def _compute_feature_set_manifest_content_hash(
         {
             "artifact_type": manifest["artifact_type"],
             "feature_spec_id": manifest["feature_spec_id"],
+            "market_data_parent_id": manifest.get("market_data_parent_id", manifest["canonical_bar_set_id"]),
             "canonical_bar_set_id": manifest["canonical_bar_set_id"],
             "timeframe": manifest["timeframe"],
             "feature_column_list": manifest["feature_column_list"],

@@ -70,9 +70,16 @@ class TrainingRunVerification:
     issues: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class TrainingDiagnostics:
+    training_run_id: str
+    payload: dict[str, object]
+
+
 __all__ = [
     "ModelArtifactSummary",
     "TrainingMetric",
+    "TrainingDiagnostics",
     "TrainingRunSummary",
     "TrainingRunVerification",
 ]

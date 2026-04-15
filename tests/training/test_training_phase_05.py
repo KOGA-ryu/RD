@@ -13,6 +13,7 @@ from app.market_data import get_import_run_summary, run_import
 from app.training import (
     get_model_artifact,
     get_training_run,
+    get_training_run_diagnostics_summary,
     get_training_run_metrics,
     get_training_spec,
     list_lineage_children,
@@ -32,10 +33,12 @@ def test_training_materializes_expected_run_artifact_and_metrics(tmp_path: Path)
 
     training_run = get_training_run(str(db_path), artifact["training_run_id"])
     model_artifact = get_model_artifact(str(db_path), artifact["model_artifact_id"])
+    diagnostics = get_training_run_diagnostics_summary(str(db_path), artifact["training_run_id"])
     metrics = get_training_run_metrics(str(db_path), artifact["training_run_id"])
 
     assert training_run is not None
     assert model_artifact is not None
+    assert diagnostics is not None
     assert training_run.training_spec_id == get_training_spec(training_run.training_spec_id).training_spec_id
     assert training_run.dataset_build_id == dataset_build_id
     assert training_run.executed_fold_list == ("fold_000",)
@@ -50,6 +53,13 @@ def test_training_materializes_expected_run_artifact_and_metrics(tmp_path: Path)
     )
     assert training_run.target_column_list == ("y__forward_return_5",)
     assert training_run.row_count_by_fold_and_split == {"fold_000": {"train": 1, "test": 1}}
+    assert diagnostics.payload["basis"] == "train_split_design_matrix"
+    assert diagnostics.payload["feature_matrix_shape"] == [1, 6]
+    assert diagnostics.payload["target_vector_shape"] == [1]
+    assert diagnostics.payload["rank_estimate"] == 1
+    assert diagnostics.payload["low_rank_summary"] == {"rank_1": 1.0}
+    assert len(diagnostics.payload["singular_values"]) == 1
+    assert diagnostics.payload["gram_matrix_diagnostics"]["is_symmetric"] is True
     assert [metric.metric_name for metric in metrics] == ["mae", "mse", "mae", "mse"]
     assert [metric.split_name for metric in metrics] == ["test", "test", "train", "train"] or [metric.split_name for metric in metrics] == ["train", "train", "test", "test"]
     train_metrics = {(metric.split_name, metric.metric_name): metric.metric_value for metric in metrics}
@@ -157,6 +167,26 @@ def test_training_verification_detects_corrupted_model_artifact_payload(tmp_path
     assert verification is not None
     assert verification.ok is False
     assert "model artifact payload does not match manifest artifact_hash" in verification.issues
+
+
+def test_training_verification_detects_missing_diagnostics_payload(tmp_path: Path) -> None:
+    db_path, dataset_build_id = _build_dataset_parent(tmp_path)
+    artifact = run_training(db_path=str(db_path), dataset_build_id=dataset_build_id)
+
+    diagnostics_path = (
+        Path(str(db_path)).resolve().parent
+        / "training_artifacts"
+        / "training_runs"
+        / artifact["training_run_id"]
+        / "diagnostics.json"
+    )
+    diagnostics_path.unlink()
+
+    verification = verify_training_run(str(db_path), artifact["training_run_id"])
+
+    assert verification is not None
+    assert verification.ok is False
+    assert "training run diagnostics payload is missing" in verification.issues
 
 
 def test_training_verification_detects_lineage_parent_mismatch(tmp_path: Path) -> None:

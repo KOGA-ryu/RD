@@ -21,7 +21,9 @@ class DatasetRow:
     f__return_5: float
     f__rolling_mean_5: float
     f__rolling_std_5: float
-    y__forward_return_5: float
+    y__forward_return_5: float | None
+    y__forward_return_20: float | None
+    y__action_hold_monthly_return: float | None
 
 
 @dataclass(frozen=True)
@@ -44,7 +46,8 @@ class DatasetBuildSummary:
     split_config: SplitConfig
     feature_set_id: str
     label_set_id: str
-    canonical_bar_set_id: str
+    market_data_parent_id: str
+    canonical_bar_set_id: str | None
     timeframe: str
     feature_column_list: tuple[str, ...]
     label_column_list: tuple[str, ...]

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from app.db.connection import get_connection
-from app.market_data.lineage_registry import list_lineage_parents
+from app.lineage import list_lineage_parents
+from app.ml_strategy_registry import resolve_ml_promotion_lane_fields
+from app.rule_strategy_registry import resolve_rule_promotion_lane_fields
 from app.simulation.artifact_models import SimulationRunVerification
 from app.simulation.artifacts import (
     build_simulation_run_content_hash,
@@ -15,6 +17,7 @@ from app.simulation.artifacts import (
     list_simulation_trade_payloads,
 )
 from app.simulation.ids import _validate_prefixed_id
+from app.simulation.materialize import _simulation_manifest_extra_fields
 from app.simulation.serialization import canonicalize_simulation_float
 
 
@@ -33,10 +36,13 @@ def verify_simulation_run(db_path: str, simulation_run_id: str) -> SimulationRun
         dataset_build_id=manifest["dataset_build_id"],
         simulation_spec_id=manifest["simulation_spec_id"],
         canonical_bar_set_id=manifest["canonical_bar_set_id"],
+        market_data_parent_id=manifest.get("market_data_parent_id"),
         input_row_selector=manifest["input_row_selector"],
         fold_handling_mode=manifest["fold_handling_mode"],
         capital_reset_policy=manifest["capital_reset_policy"],
         prediction_column_list=manifest["prediction_column_list"],
+        prediction_source_family=manifest.get("prediction_source_family"),
+        score_semantics=manifest.get("score_semantics"),
         action_timing_policy=manifest["action_timing_policy"],
         decision_rule_family=manifest["decision_rule_family"],
         sizing_policy=manifest["sizing_policy"],
@@ -61,6 +67,10 @@ def verify_simulation_run(db_path: str, simulation_run_id: str) -> SimulationRun
         rejected_order_count_total=manifest["rejected_order_count_total"],
         fill_count_total=manifest["fill_count_total"],
         trade_count_total=manifest["trade_count_total"],
+        benchmark_symbol=manifest.get("benchmark_symbol"),
+        basket_target_count=manifest.get("basket_target_count"),
+        price_basis_truth=manifest.get("price_basis_truth"),
+        temporal_evaluation_mode=manifest.get("temporal_evaluation_mode"),
         portfolio_start_ts=manifest["portfolio_start_ts"],
         portfolio_end_ts=manifest["portfolio_end_ts"],
         decision_payloads=list_simulation_decision_payloads(db_path, simulation_run_id),
@@ -70,6 +80,7 @@ def verify_simulation_run(db_path: str, simulation_run_id: str) -> SimulationRun
         position_payloads=list_simulation_position_payloads(db_path, simulation_run_id),
         portfolio_payloads=list_simulation_portfolio_payloads(db_path, simulation_run_id),
         summary_metrics_payload=get_simulation_summary_metrics_payload(db_path, simulation_run_id),
+        extra_manifest_fields=_simulation_manifest_extra_fields(manifest),
     )
     if computed_hash != manifest["content_hash"]:
         issues.append("simulation run payload does not match manifest content_hash")
@@ -86,6 +97,21 @@ def verify_simulation_run(db_path: str, simulation_run_id: str) -> SimulationRun
         issues.append("simulation position payload does not match db simulation_position_rows")
     if _list_summary_metrics_from_db(db_path, simulation_run_id) != get_simulation_summary_metrics_payload(db_path, simulation_run_id):
         issues.append("simulation summary metrics payload does not match db simulation_summary_metrics")
+    if manifest.get("ml_strategy_variant") is not None and manifest.get("promotion_lane_role") is not None:
+        lane_fields = resolve_ml_promotion_lane_fields(manifest)
+        if manifest.get("promotion_lane_role") != lane_fields["promotion_lane_role"]:
+            issues.append("simulation run promotion_lane_role does not match registry truth")
+        if manifest.get("promotion_lane_role_resolution") != "explicit":
+            issues.append("simulation run promotion_lane_role_resolution does not satisfy strategy manifest requirements")
+    if (
+        manifest.get("prediction_source_family") in {"rule_strategy", "rule_baseline"}
+        and manifest.get("promotion_lane_role") is not None
+    ):
+        lane_fields = resolve_rule_promotion_lane_fields(manifest)
+        if manifest.get("promotion_lane_role") != lane_fields["promotion_lane_role"]:
+            issues.append("simulation run promotion_lane_role does not match registry truth")
+        if manifest.get("promotion_lane_role_resolution") != "explicit":
+            issues.append("simulation run promotion_lane_role_resolution does not satisfy strategy manifest requirements")
     return SimulationRunVerification(simulation_run_id=simulation_run_id, ok=not issues, issues=tuple(issues))
 
 

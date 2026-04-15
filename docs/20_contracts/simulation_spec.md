@@ -2,7 +2,7 @@
 - canonical_for: simulation_spec_contract
 - supersedes: none
 - superseded_by: none
-- last_updated: 2026-03-22
+- last_updated: 2026-04-13
 - owner: shared
 
 # Contract: Simulation Spec
@@ -203,6 +203,26 @@ At minimum, the canonical semantic payload for `simulation_spec` must include:
 - `determinism_mode`
 
 The spec may include additional fields, but it must not leave any material decision behavior to hidden runtime defaults.
+
+## Rule-Strategy Provenance Extension
+
+For current `rule_strategy` simulation specs, research-backed semantics are explicit compatibility surfaces.
+
+The code semantic authority for current variant mappings is `app/rule_strategy_registry.py`.
+
+Current rule-strategy simulation specs must carry:
+
+- `momentum_formula_family`
+- `gate_formula_family`
+- `cost_application_truth`
+
+Current frozen values are:
+
+- `momentum_formula_family = 12_1_skip_1m`
+- `gate_formula_family = none | spy_close_gt_sma10_month_sma`
+- `cost_application_truth = diagnostic_post_simulation_overlay_only`
+
+Rule-strategy compatibility must validate these semantics exactly for current known variants. Column presence alone is not sufficient.
 
 ## Compatibility Expectations
 

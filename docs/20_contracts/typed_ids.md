@@ -136,6 +136,7 @@ The exact payload length may differ by ID family, but the project should keep it
 | `raw_market_data_batch_id` | `rmb_` | deterministic artifact |
 | `canonical_bar_spec_id` | `cbspec_` | deterministic definition |
 | `canonical_bar_set_id` | `cbs_` | deterministic artifact |
+| `market_history_slice_id` | `mhs_` | deterministic artifact |
 | `import_run_id` | `irun_` | execution-scoped |
 | `rejected_raw_row_log_id` | `rrl_` | execution-derived artifact |
 | `feature_spec_id` | `fspec_` | deterministic definition |
@@ -153,6 +154,11 @@ The exact payload length may differ by ID family, but the project should keep it
 | `prediction_artifact_id` | `part_` | execution-derived artifact |
 | `simulation_spec_id` | `simspec_` | deterministic definition |
 | `simulation_run_id` | `srun_` | execution-scoped |
+| `execution_run_id` | `erun_` | execution-scoped |
+| `order_intent_id` | `oint_` | row-level execution journal |
+| `execution_result_id` | `eres_` | row-level execution journal |
+| `execution_event_id` | `eevt_` | row-level execution journal |
+| `execution_fill_id` | `efill_` | row-level execution journal |
 | `observation_id` | `obs_` | row-level deterministic |
 
 If new first-class object classes are introduced later, they must add an explicit prefix here before becoming canonical.

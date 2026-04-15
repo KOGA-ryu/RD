@@ -48,11 +48,19 @@ def get_prediction_row(
                 observation_id,
                 fold_id,
                 split_name,
+                source_fold_id,
+                source_training_run_id,
+                source_prediction_artifact_id,
                 ticker,
                 timeframe,
                 as_of_ts,
+                decision_ts,
                 prediction_available_ts,
-                pred__forward_return_5
+                pred__forward_return_5,
+                pred__forward_return_20,
+                pred__action_hold_monthly_return,
+                rank__momentum_score,
+                regime__benchmark_trend_gate
             FROM prediction_rows
             WHERE prediction_artifact_id = ? AND observation_id = ? AND fold_id = ? AND split_name = ?
             """,
@@ -86,22 +94,30 @@ def get_prediction_rows(
         observation_id,
         fold_id,
         split_name,
+        source_fold_id,
+        source_training_run_id,
+        source_prediction_artifact_id,
         ticker,
         timeframe,
         as_of_ts,
+        decision_ts,
         prediction_available_ts,
-        pred__forward_return_5
+        pred__forward_return_5,
+        pred__forward_return_20,
+        pred__action_hold_monthly_return,
+        rank__momentum_score,
+        regime__benchmark_trend_gate
     FROM prediction_rows
     WHERE prediction_artifact_id = ? AND fold_id = ? AND split_name = ?
     """
     params: list[object] = [prediction_artifact_id, fold_id, split_name]
     if start_ts is not None:
-        query += " AND as_of_ts >= ?"
+        query += " AND decision_ts >= ?"
         params.append(start_ts)
     if end_ts is not None:
-        query += " AND as_of_ts <= ?"
+        query += " AND decision_ts <= ?"
         params.append(end_ts)
-    query += " ORDER BY as_of_ts ASC, ticker ASC, observation_id ASC"
+    query += " ORDER BY decision_ts ASC, ticker ASC, observation_id ASC"
     if limit is not None:
         if limit <= 0:
             raise ValueError("limit must be > 0")

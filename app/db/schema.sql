@@ -104,7 +104,9 @@ CREATE TABLE IF NOT EXISTS label_rows (
     label_window_end_ts TEXT NOT NULL,
     label_spec_id TEXT NOT NULL,
     label_spec_version TEXT NOT NULL,
-    forward_return_5 REAL NOT NULL,
+    forward_return_5 REAL,
+    forward_return_20 REAL,
+    action_hold_monthly_return REAL,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
@@ -123,7 +125,9 @@ CREATE TABLE IF NOT EXISTS dataset_primary_rows (
     f__return_5 REAL NOT NULL,
     f__rolling_mean_5 REAL NOT NULL,
     f__rolling_std_5 REAL NOT NULL,
-    y__forward_return_5 REAL NOT NULL,
+    y__forward_return_5 REAL,
+    y__forward_return_20 REAL,
+    y__action_hold_monthly_return REAL,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
@@ -200,10 +204,21 @@ CREATE TABLE IF NOT EXISTS model_artifacts (
 
 CREATE TABLE IF NOT EXISTS prediction_runs (
     prediction_run_id TEXT PRIMARY KEY,
-    model_artifact_id TEXT NOT NULL,
-    dataset_build_id TEXT NOT NULL,
+    model_artifact_id TEXT,
+    dataset_build_id TEXT,
     prediction_spec_id TEXT NOT NULL,
     prediction_spec_version TEXT NOT NULL,
+    prediction_source_family TEXT NOT NULL DEFAULT 'trained_model',
+    score_semantics TEXT NOT NULL DEFAULT 'regression_forward_return',
+    market_data_parent_id TEXT,
+    rule_baseline_recipe TEXT,
+    benchmark_symbol TEXT,
+    basket_target_count INTEGER,
+    price_basis_truth TEXT,
+    temporal_evaluation_mode TEXT,
+    prediction_stage_family TEXT,
+    prediction_artifact_role TEXT,
+    source_prediction_artifact_id TEXT,
     selected_fold_list_json TEXT NOT NULL,
     selected_split_list_json TEXT NOT NULL,
     feature_column_list_json TEXT NOT NULL,
@@ -223,11 +238,22 @@ CREATE TABLE IF NOT EXISTS prediction_artifacts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     prediction_artifact_id TEXT NOT NULL,
     prediction_run_id TEXT NOT NULL,
-    model_artifact_id TEXT NOT NULL,
-    training_run_id TEXT NOT NULL,
-    dataset_build_id TEXT NOT NULL,
+    model_artifact_id TEXT,
+    training_run_id TEXT,
+    dataset_build_id TEXT,
+    market_data_parent_id TEXT,
     prediction_spec_id TEXT NOT NULL,
     prediction_spec_version TEXT NOT NULL,
+    prediction_source_family TEXT NOT NULL DEFAULT 'trained_model',
+    score_semantics TEXT NOT NULL DEFAULT 'regression_forward_return',
+    rule_baseline_recipe TEXT,
+    benchmark_symbol TEXT,
+    basket_target_count INTEGER,
+    price_basis_truth TEXT,
+    temporal_evaluation_mode TEXT,
+    prediction_stage_family TEXT,
+    prediction_artifact_role TEXT,
+    source_prediction_artifact_id TEXT,
     model_role TEXT NOT NULL,
     input_membership_selector_json TEXT NOT NULL,
     feature_column_list_json TEXT NOT NULL,
@@ -248,17 +274,25 @@ CREATE TABLE IF NOT EXISTS prediction_rows (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     prediction_artifact_id TEXT NOT NULL,
     prediction_run_id TEXT NOT NULL,
-    model_artifact_id TEXT NOT NULL,
-    training_run_id TEXT NOT NULL,
-    dataset_build_id TEXT NOT NULL,
+    model_artifact_id TEXT,
+    training_run_id TEXT,
+    dataset_build_id TEXT,
     observation_id TEXT NOT NULL,
     fold_id TEXT NOT NULL,
     split_name TEXT NOT NULL,
+    source_fold_id TEXT,
+    source_training_run_id TEXT,
+    source_prediction_artifact_id TEXT,
     ticker TEXT NOT NULL,
     timeframe TEXT NOT NULL,
     as_of_ts TEXT NOT NULL,
+    decision_ts TEXT NOT NULL,
     prediction_available_ts TEXT,
-    pred__forward_return_5 REAL NOT NULL,
+    pred__forward_return_5 REAL,
+    pred__forward_return_20 REAL,
+    pred__action_hold_monthly_return REAL,
+    rank__momentum_score REAL,
+    regime__benchmark_trend_gate INTEGER,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
@@ -266,16 +300,19 @@ CREATE TABLE IF NOT EXISTS simulation_runs (
     simulation_run_id TEXT PRIMARY KEY,
     prediction_artifact_id TEXT NOT NULL,
     prediction_run_id TEXT NOT NULL,
-    model_artifact_id TEXT NOT NULL,
-    training_run_id TEXT NOT NULL,
-    dataset_build_id TEXT NOT NULL,
+    model_artifact_id TEXT,
+    training_run_id TEXT,
+    dataset_build_id TEXT,
     simulation_spec_id TEXT NOT NULL,
     simulation_spec_version TEXT NOT NULL,
     canonical_bar_set_id TEXT NOT NULL,
+    market_data_parent_id TEXT,
     input_row_selector_json TEXT NOT NULL,
     fold_handling_mode TEXT NOT NULL,
     capital_reset_policy TEXT NOT NULL,
     prediction_column_list_json TEXT NOT NULL,
+    prediction_source_family TEXT,
+    score_semantics TEXT,
     action_timing_policy TEXT NOT NULL,
     decision_rule_family TEXT NOT NULL,
     sizing_policy_json TEXT NOT NULL,
@@ -300,6 +337,10 @@ CREATE TABLE IF NOT EXISTS simulation_runs (
     rejected_order_count_total INTEGER NOT NULL,
     fill_count_total INTEGER NOT NULL,
     trade_count_total INTEGER NOT NULL,
+    benchmark_symbol TEXT,
+    basket_target_count INTEGER,
+    price_basis_truth TEXT,
+    temporal_evaluation_mode TEXT,
     portfolio_start_ts TEXT NOT NULL,
     portfolio_end_ts TEXT NOT NULL,
     content_hash TEXT NOT NULL,
@@ -363,6 +404,167 @@ CREATE TABLE IF NOT EXISTS simulation_position_rows (
     position_value REAL NOT NULL,
     cash_balance REAL NOT NULL,
     equity REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS execution_accounts (
+    account_alias TEXT PRIMARY KEY,
+    broker TEXT NOT NULL,
+    execution_environment TEXT NOT NULL,
+    base_currency TEXT NOT NULL,
+    initial_cash_usd REAL NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS execution_account_snapshots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    execution_account_snapshot_id TEXT NOT NULL,
+    execution_run_id TEXT NOT NULL,
+    account_alias TEXT NOT NULL,
+    broker TEXT NOT NULL,
+    snapshot_phase TEXT NOT NULL,
+    broker_account_id TEXT,
+    observed_ts TEXT NOT NULL,
+    cash_usd REAL,
+    buying_power_usd REAL,
+    open_order_count INTEGER NOT NULL,
+    positions_json TEXT NOT NULL,
+    open_orders_json TEXT NOT NULL,
+    account_raw_json TEXT NOT NULL,
+    content_hash TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS execution_instrument_mappings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    broker TEXT NOT NULL,
+    symbol TEXT NOT NULL,
+    asset_class TEXT NOT NULL,
+    broker_symbol TEXT NOT NULL,
+    conid TEXT NOT NULL,
+    mapping_status TEXT NOT NULL,
+    resolved_at TEXT NOT NULL,
+    instrument_raw_json TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS execution_runs (
+    execution_run_id TEXT PRIMARY KEY,
+    prediction_artifact_id TEXT NOT NULL,
+    simulation_run_id TEXT,
+    account_alias TEXT NOT NULL,
+    broker TEXT NOT NULL,
+    execution_environment TEXT NOT NULL,
+    decision_ts TEXT NOT NULL,
+    action_ts TEXT NOT NULL,
+    planning_reference_ts TEXT NOT NULL,
+    planning_reference_price_basis TEXT NOT NULL,
+    strategy_family TEXT NOT NULL,
+    strategy_variant TEXT NOT NULL,
+    score_semantics TEXT NOT NULL,
+    basket_target_count INTEGER,
+    intent_count_total INTEGER NOT NULL,
+    blocked_intent_count_total INTEGER NOT NULL,
+    submission_status TEXT NOT NULL,
+    reconciliation_status TEXT NOT NULL,
+    content_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    completed_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS target_portfolio_rows (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    execution_run_id TEXT NOT NULL,
+    symbol TEXT NOT NULL,
+    timeframe TEXT NOT NULL,
+    selection_rank INTEGER,
+    target_weight REAL NOT NULL,
+    planning_reference_price REAL NOT NULL,
+    target_qty INTEGER NOT NULL,
+    current_qty INTEGER NOT NULL,
+    delta_qty INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS order_intents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_intent_id TEXT NOT NULL,
+    execution_run_id TEXT NOT NULL,
+    prediction_artifact_id TEXT NOT NULL,
+    simulation_run_id TEXT,
+    strategy_family TEXT NOT NULL,
+    strategy_variant TEXT NOT NULL,
+    account_alias TEXT NOT NULL,
+    broker TEXT NOT NULL,
+    symbol TEXT NOT NULL,
+    timeframe TEXT NOT NULL,
+    selection_rank INTEGER,
+    side TEXT NOT NULL,
+    qty INTEGER NOT NULL,
+    order_type TEXT NOT NULL,
+    time_in_force TEXT NOT NULL,
+    client_order_id TEXT NOT NULL,
+    idempotency_key TEXT NOT NULL,
+    decision_ts TEXT NOT NULL,
+    action_ts TEXT NOT NULL,
+    submit_not_before_ts TEXT NOT NULL,
+    submit_deadline_ts TEXT NOT NULL,
+    intent_status TEXT NOT NULL,
+    intent_block_reason TEXT,
+    broker_payload_json TEXT
+);
+
+CREATE TABLE IF NOT EXISTS execution_results (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    execution_result_id TEXT NOT NULL,
+    execution_run_id TEXT NOT NULL,
+    order_intent_id TEXT NOT NULL,
+    broker TEXT NOT NULL,
+    account_id TEXT NOT NULL,
+    broker_order_id TEXT,
+    client_order_id TEXT NOT NULL,
+    submitted_ts TEXT NOT NULL,
+    accepted_ts TEXT,
+    last_update_ts TEXT NOT NULL,
+    terminal_ts TEXT,
+    execution_status TEXT NOT NULL,
+    rejection_origin TEXT,
+    rejection_code TEXT,
+    rejection_message TEXT,
+    requested_qty INTEGER NOT NULL,
+    filled_qty INTEGER NOT NULL,
+    filled_avg_price REAL,
+    filled_notional_usd REAL,
+    broker_raw_json TEXT,
+    reconciliation_status TEXT NOT NULL,
+    result_hash TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS execution_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    execution_event_id TEXT NOT NULL,
+    execution_result_id TEXT NOT NULL,
+    execution_run_id TEXT NOT NULL,
+    order_intent_id TEXT NOT NULL,
+    event_ts TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    from_status TEXT,
+    to_status TEXT NOT NULL,
+    event_dedupe_key TEXT,
+    event_payload_json TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS execution_fills (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    execution_fill_id TEXT NOT NULL,
+    execution_result_id TEXT NOT NULL,
+    execution_run_id TEXT NOT NULL,
+    order_intent_id TEXT NOT NULL,
+    account_alias TEXT NOT NULL,
+    symbol TEXT NOT NULL,
+    side TEXT NOT NULL,
+    fill_ts TEXT NOT NULL,
+    broker_fill_id TEXT,
+    fill_dedupe_key TEXT,
+    fill_price REAL NOT NULL,
+    fill_quantity INTEGER NOT NULL,
+    fill_notional_usd REAL NOT NULL
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_price_bars_ticker_timeframe_ts
@@ -463,3 +665,54 @@ ON simulation_fill_rows (simulation_run_id, fill_ts ASC, fill_id ASC);
 
 CREATE INDEX IF NOT EXISTS idx_simulation_position_rows_run_event_ts
 ON simulation_position_rows (simulation_run_id, event_ts ASC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_execution_runs_execution_run_id
+ON execution_runs (execution_run_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_execution_account_snapshots_execution_account_snapshot_id
+ON execution_account_snapshots (execution_account_snapshot_id);
+
+CREATE INDEX IF NOT EXISTS idx_execution_account_snapshots_run_phase_observed_ts
+ON execution_account_snapshots (execution_run_id, snapshot_phase, observed_ts ASC, execution_account_snapshot_id ASC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_target_portfolio_rows_execution_run_id_symbol
+ON target_portfolio_rows (execution_run_id, symbol);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_order_intents_order_intent_id
+ON order_intents (order_intent_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_order_intents_execution_run_id_symbol
+ON order_intents (execution_run_id, symbol);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_order_intents_account_alias_broker_client_order_id
+ON order_intents (account_alias, broker, client_order_id);
+
+CREATE INDEX IF NOT EXISTS idx_order_intents_execution_run_id_intent_status
+ON order_intents (execution_run_id, intent_status, symbol ASC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_execution_results_execution_result_id
+ON execution_results (execution_result_id);
+
+CREATE INDEX IF NOT EXISTS idx_execution_results_execution_run_id_execution_status
+ON execution_results (execution_run_id, execution_status, submitted_ts ASC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_execution_events_execution_event_id
+ON execution_events (execution_event_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_execution_events_result_dedupe
+ON execution_events (execution_result_id, event_dedupe_key);
+
+CREATE INDEX IF NOT EXISTS idx_execution_events_execution_run_id_event_ts
+ON execution_events (execution_run_id, event_ts ASC, execution_event_id ASC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_execution_fills_execution_fill_id
+ON execution_fills (execution_fill_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_execution_fills_result_dedupe
+ON execution_fills (execution_result_id, fill_dedupe_key);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_execution_instrument_mappings_broker_symbol_asset_class
+ON execution_instrument_mappings (broker, symbol, asset_class);
+
+CREATE INDEX IF NOT EXISTS idx_execution_fills_account_alias_fill_ts_execution_fill_id
+ON execution_fills (account_alias, fill_ts ASC, execution_fill_id ASC);

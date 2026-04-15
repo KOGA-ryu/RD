@@ -5,14 +5,15 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from app.artifact_paths import get_artifact_root
 from app.feature_store.artifact_models import FeatureRow, FeatureSetSummary
 from app.feature_store.feature_spec import get_feature_spec
 from app.feature_store.ids import build_feature_set_id, feature_set_content_hash_from_id
-from app.market_data.ids import sha256_json
+from app.hash_utils import sha256_json
 
 
 def get_feature_store_artifact_root(db_path: str) -> Path:
-    return Path(db_path).resolve().parent / "feature_store_artifacts"
+    return get_artifact_root(db_path, "feature_store_artifacts")
 
 
 def get_feature_set_manifest(
@@ -33,7 +34,8 @@ def get_feature_set_summary(
         feature_set_id=manifest["feature_set_id"],
         feature_spec_id=manifest["feature_spec_id"],
         feature_spec=feature_spec,
-        canonical_bar_set_id=manifest["canonical_bar_set_id"],
+        market_data_parent_id=manifest.get("market_data_parent_id", manifest["canonical_bar_set_id"]),
+        canonical_bar_set_id=manifest.get("canonical_bar_set_id"),
         timeframe=manifest["timeframe"],
         feature_column_list=tuple(manifest["feature_column_list"]),
         source_observation_count=manifest["source_observation_count"],
@@ -82,7 +84,8 @@ def _list_feature_set_row_payloads(
 def write_feature_set_artifact(
     *,
     db_path: str,
-    canonical_bar_set_id: str,
+    market_data_parent_id: str,
+    canonical_bar_set_id: str | None,
     feature_spec_id: str,
     feature_spec_version: str,
     timeframe: str,
@@ -105,6 +108,7 @@ def write_feature_set_artifact(
         "artifact_type": "feature_set",
         "feature_spec_id": feature_spec_id,
         "feature_spec_version": feature_spec_version,
+        "market_data_parent_id": market_data_parent_id,
         "canonical_bar_set_id": canonical_bar_set_id,
         "timeframe": timeframe,
         "feature_column_list": feature_column_list,
@@ -129,6 +133,7 @@ def write_feature_set_artifact(
         {
             "artifact_type": manifest["artifact_type"],
             "feature_spec_id": feature_spec_id,
+            "market_data_parent_id": market_data_parent_id,
             "canonical_bar_set_id": canonical_bar_set_id,
             "timeframe": timeframe,
             "feature_column_list": feature_column_list,

@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from app.market_data.lineage_registry import (
+from app.lineage.registry import (
     get_lineage_registry_entry,
     list_lineage_children,
     list_lineage_materializations,
@@ -167,6 +167,8 @@ _ENTRY_RULES: dict[str, dict[str, object]] = {
             "dataset_build_id": "dataset_build",
             "model_artifact_id": "model_artifact",
             "prediction_spec_id": "prediction_spec",
+            "market_data_parent_id": ("canonical_bar_set", "market_history_slice"),
+            "source_prediction_artifact_id": "prediction_artifact",
         },
         "fingerprint_keys": ("content_hash",),
         "materialized": True,
@@ -195,6 +197,16 @@ _ENTRY_RULES: dict[str, dict[str, object]] = {
         "fingerprint_keys": ("content_hash",),
         "materialized": True,
     },
+    "execution_run": {
+        "id_family": "execution_run",
+        "parent_roles": ("prediction_artifact_id",),
+        "parent_object_classes": {
+            "prediction_artifact_id": "prediction_artifact",
+            "simulation_run_id": "simulation_run",
+        },
+        "fingerprint_keys": ("content_hash",),
+        "materialized": True,
+    },
 }
 
 
@@ -215,7 +227,29 @@ def verify_lineage_registry_entry(db_path: str, typed_id: str) -> LineageRegistr
 
         parent_map = dict(entry["direct_parent_map"])
         expected_parent_roles = tuple(rules["parent_roles"])
-        if tuple(sorted(parent_map.keys())) != expected_parent_roles:
+        actual_parent_roles = tuple(sorted(parent_map.keys()))
+        if object_class == "prediction_run" and any(role.startswith("source_prediction_artifact_id__") for role in parent_map):
+            expected_roles = tuple(
+                sorted(
+                    [
+                        *(role for role in parent_map if role.startswith("source_prediction_artifact_id__")),
+                        "market_data_parent_id",
+                        "prediction_spec_id",
+                    ]
+                )
+            )
+            if actual_parent_roles != expected_roles:
+                issues.append("registry entry direct_parent_map roles do not match object-class contract")
+        elif object_class == "prediction_run" and "source_prediction_artifact_id" in parent_map:
+            if actual_parent_roles != ("market_data_parent_id", "prediction_spec_id", "source_prediction_artifact_id"):
+                issues.append("registry entry direct_parent_map roles do not match object-class contract")
+        elif object_class == "prediction_run" and "market_data_parent_id" in parent_map:
+            if actual_parent_roles != ("market_data_parent_id", "prediction_spec_id"):
+                issues.append("registry entry direct_parent_map roles do not match object-class contract")
+        elif object_class == "execution_run" and "simulation_run_id" in parent_map:
+            if actual_parent_roles != ("prediction_artifact_id", "simulation_run_id"):
+                issues.append("registry entry direct_parent_map roles do not match object-class contract")
+        elif actual_parent_roles != expected_parent_roles:
             issues.append("registry entry direct_parent_map roles do not match object-class contract")
 
         parent_edges = list_lineage_parents(db_path, typed_id)
@@ -232,11 +266,16 @@ def verify_lineage_registry_entry(db_path: str, typed_id: str) -> LineageRegistr
             expected_parent_object_class = expected_parent_object_classes.get(parent_role)
             if (
                 expected_parent_object_class is not None
-                and parent_entry["object_class"] != expected_parent_object_class
             ):
-                issues.append(
-                    f"registry entry parent object_class does not match parent-role contract: {parent_role}"
-                )
+                if isinstance(expected_parent_object_class, tuple):
+                    if parent_entry["object_class"] not in expected_parent_object_class:
+                        issues.append(
+                            f"registry entry parent object_class does not match parent-role contract: {parent_role}"
+                        )
+                elif parent_entry["object_class"] != expected_parent_object_class:
+                    issues.append(
+                        f"registry entry parent object_class does not match parent-role contract: {parent_role}"
+                    )
 
         for fingerprint_key in tuple(rules["fingerprint_keys"]):
             if not entry["fingerprint_map"].get(fingerprint_key):

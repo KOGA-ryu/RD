@@ -103,6 +103,8 @@ def _row_to_dataset_row(row: object) -> DatasetRow:
         f__rolling_mean_5=row["f__rolling_mean_5"],
         f__rolling_std_5=row["f__rolling_std_5"],
         y__forward_return_5=row["y__forward_return_5"],
+        y__forward_return_20=row["y__forward_return_20"],
+        y__action_hold_monthly_return=row["y__action_hold_monthly_return"],
     )
 
 

@@ -10,7 +10,7 @@ from app.db.connection import get_connection
 from app.market_data import import_runner
 from app.market_data.import_runner import run_import
 from app.market_data.ids import build_import_run_id
-from app.market_data.lineage_registry import get_registry_entry
+from app.lineage import get_registry_entry
 
 
 def test_completed_run_has_completed_status_and_timestamps(tmp_path: Path) -> None:

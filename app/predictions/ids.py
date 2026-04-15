@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from app.market_data.ids import sha256_json
+from app.hash_utils import sha256_json
 
 
 def build_prediction_spec_id(prediction_spec_payload: dict[str, object]) -> str:
@@ -27,4 +27,3 @@ __all__ = [
     "build_prediction_run_id",
     "build_prediction_spec_id",
 ]
-

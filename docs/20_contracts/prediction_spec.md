@@ -2,7 +2,7 @@
 - canonical_for: prediction_spec_contract
 - supersedes: none
 - superseded_by: none
-- last_updated: 2026-03-22
+- last_updated: 2026-04-13
 - owner: shared
 
 # Contract: Prediction Spec
@@ -99,6 +99,29 @@ At minimum, the spec must define:
 - `column_naming_policy`
 
 Additional fields are allowed only if they change scoring semantics or are required to validate compatibility.
+
+## Rule-Strategy Provenance Extension
+
+For current `rule_strategy` prediction specs, research-backed semantics are explicit contract fields, not implementation accidents.
+
+The code semantic authority for current variant-to-research mappings is `app/rule_strategy_registry.py`.
+
+Current rule-strategy prediction specs must carry:
+
+- `momentum_formula_family`
+- `gate_formula_family`
+
+Current frozen values are:
+
+- `momentum_formula_family = 12_1_skip_1m`
+- `gate_formula_family = none | spy_close_gt_sma10_month_sma`
+
+These fields are required for current rule-strategy compatibility and downstream reporting.
+
+Timing truth remains represented by existing fields:
+
+- `decision_clock = market_calendar_month_end_close`
+- `action_timing_policy = next_bar_open`
 
 ## Input Artifact Contract
 

@@ -8,7 +8,7 @@ from app.dataset_builder.artifacts import (
 )
 from app.dataset_builder.ids import build_observation_id, dataset_build_content_hash_from_id
 from app.db.connection import get_connection
-from app.market_data.ids import sha256_json
+from app.hash_utils import sha256_json
 
 
 def verify_dataset_build(
@@ -32,6 +32,7 @@ def verify_dataset_build(
             "split_config_id": manifest["split_config_id"],
             "feature_set_id": manifest["feature_set_id"],
             "label_set_id": manifest["label_set_id"],
+            "market_data_parent_id": manifest.get("market_data_parent_id", manifest["canonical_bar_set_id"]),
             "canonical_bar_set_id": manifest["canonical_bar_set_id"],
             "timeframe": manifest["timeframe"],
             "feature_column_list": manifest["feature_column_list"],
@@ -105,7 +106,9 @@ def _list_dataset_primary_row_payloads_from_db(db_path: str, dataset_build_id: s
                 f__return_5,
                 f__rolling_mean_5,
                 f__rolling_std_5,
-                y__forward_return_5
+                y__forward_return_5,
+                y__forward_return_20,
+                y__action_hold_monthly_return
             FROM dataset_primary_rows
             WHERE dataset_build_id = ?
             ORDER BY as_of_ts ASC, ticker ASC

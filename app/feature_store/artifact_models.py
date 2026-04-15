@@ -28,7 +28,8 @@ class FeatureSetSummary:
     feature_set_id: str
     feature_spec_id: str
     feature_spec: FeatureSpec
-    canonical_bar_set_id: str
+    market_data_parent_id: str
+    canonical_bar_set_id: str | None
     timeframe: str
     feature_column_list: tuple[str, ...]
     source_observation_count: int

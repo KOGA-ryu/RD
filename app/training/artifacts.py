@@ -5,17 +5,25 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from app.market_data.ids import sha256_json
+from app.artifact_paths import get_artifact_root
+from app.hash_utils import sha256_json
 from app.training.artifact_models import ModelArtifactSummary, TrainingRunSummary
 from app.training.training_spec import get_training_spec
 
 
 def get_training_artifact_root(db_path: str) -> Path:
-    return Path(db_path).resolve().parent / "training_artifacts"
+    return get_artifact_root(db_path, "training_artifacts")
 
 
 def get_training_run_manifest(db_path: str, training_run_id: str) -> dict[str, Any]:
     return _read_json(get_training_artifact_root(db_path) / "training_runs" / training_run_id / "manifest.json")
+
+
+def get_training_run_diagnostics(db_path: str, training_run_id: str) -> dict[str, Any] | None:
+    diagnostics_path = get_training_artifact_root(db_path) / "training_runs" / training_run_id / "diagnostics.json"
+    if not diagnostics_path.exists():
+        return None
+    return _read_json(diagnostics_path)
 
 
 def get_model_artifact_manifest(db_path: str, model_artifact_id: str) -> dict[str, Any]:
@@ -107,11 +115,13 @@ def write_training_run_artifact(
     db_path: str,
     manifest: dict[str, Any],
     metrics_payload: list[dict[str, object]],
+    diagnostics_payload: dict[str, object] | None = None,
 ) -> dict[str, Any]:
     artifact_dir = get_training_artifact_root(db_path) / "training_runs" / manifest["training_run_id"]
     artifact_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = artifact_dir / "manifest.json"
     metrics_path = artifact_dir / "metrics.json"
+    diagnostics_path = artifact_dir / "diagnostics.json"
     if not manifest_path.exists():
         _write_json(manifest_path, manifest)
     else:
@@ -120,11 +130,18 @@ def write_training_run_artifact(
         _write_json(metrics_path, {"metrics": metrics_payload})
     else:
         metrics_payload = _read_json(metrics_path)["metrics"]
+    stored_diagnostics_payload = None
+    if diagnostics_payload is not None:
+        if not diagnostics_path.exists():
+            _write_json(diagnostics_path, diagnostics_payload)
+        stored_diagnostics_payload = _read_json(diagnostics_path)
     return {
         "manifest": manifest,
         "manifest_path": str(manifest_path),
         "metrics_path": str(metrics_path),
         "metrics_payload": metrics_payload,
+        "diagnostics_path": str(diagnostics_path) if stored_diagnostics_payload is not None else None,
+        "diagnostics_payload": stored_diagnostics_payload,
     }
 
 
@@ -153,6 +170,7 @@ def build_training_run_content_hash(
     dropped_row_count_by_fold_and_reason: dict[str, dict[str, int]],
     model_artifact_ids: list[str],
     metrics_payload: list[dict[str, object]],
+    diagnostics_payload: dict[str, object] | None = None,
 ) -> str:
     return sha256_json(
         {
@@ -175,6 +193,7 @@ def build_training_run_content_hash(
             "dropped_row_count_by_fold_and_reason": dropped_row_count_by_fold_and_reason,
             "model_artifact_ids": model_artifact_ids,
             "metrics": metrics_payload,
+            "diagnostics": diagnostics_payload,
         }
     )
 
@@ -197,6 +216,7 @@ __all__ = [
     "get_model_artifact_manifest",
     "get_model_artifact_summary",
     "get_training_artifact_root",
+    "get_training_run_diagnostics",
     "get_training_run_manifest",
     "get_training_run_summary",
     "utc_now",

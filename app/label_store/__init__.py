@@ -5,7 +5,7 @@ from app.label_store.artifacts import (
     get_label_store_artifact_root,
     list_label_set_artifact_rows,
 )
-from app.label_store.label_spec import LabelSpec, get_default_label_spec, get_label_spec
+from app.label_store.label_spec import LabelSpec, get_default_label_spec, get_default_ml_strategy_label_spec, get_label_spec
 from app.label_store.materialize import materialize_label_set
 from app.label_store.retrieval import get_label_row, get_label_rows
 from app.label_store.verification import (
@@ -13,7 +13,7 @@ from app.label_store.verification import (
     verify_label_sets_for_canonical_bar_set,
     verify_label_sets_for_label_spec,
 )
-from app.market_data.lineage_registry import (
+from app.lineage import (
     get_lineage_registry_entry,
     list_lineage_children,
     list_lineage_materializations,
@@ -64,6 +64,7 @@ __all__ = [
     "LabelSetSummary",
     "LabelSpec",
     "get_default_label_spec",
+    "get_default_ml_strategy_label_spec",
     "get_label_row",
     "get_label_rows",
     "get_label_set_manifest",

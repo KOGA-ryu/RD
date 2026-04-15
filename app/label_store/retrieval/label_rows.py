@@ -28,7 +28,9 @@ def get_label_row(
                 label_window_end_ts,
                 label_spec_id,
                 label_spec_version,
-                forward_return_5
+                forward_return_5,
+                forward_return_20,
+                action_hold_monthly_return
             FROM label_rows
             WHERE label_set_id = ? AND ticker = ? AND timeframe = ? AND as_of_ts = ?
             """,
@@ -66,7 +68,9 @@ def get_label_rows(
         label_window_end_ts,
         label_spec_id,
         label_spec_version,
-        forward_return_5
+        forward_return_5,
+        forward_return_20,
+        action_hold_monthly_return
     FROM label_rows
     WHERE label_set_id = ? AND ticker = ? AND timeframe = ?
     """
@@ -102,6 +106,8 @@ def _row_to_label_row(row: object) -> LabelRow:
         label_spec_id=row["label_spec_id"],
         label_spec_version=row["label_spec_version"],
         forward_return_5=row["forward_return_5"],
+        forward_return_20=row["forward_return_20"],
+        action_hold_monthly_return=row["action_hold_monthly_return"],
     )
 
 

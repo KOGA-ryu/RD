@@ -5,14 +5,15 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from app.artifact_paths import get_artifact_root
 from app.label_store.artifact_models import LabelRow, LabelSetSummary
 from app.label_store.ids import build_label_set_id, label_set_content_hash_from_id
 from app.label_store.label_spec import get_label_spec
-from app.market_data.ids import sha256_json
+from app.hash_utils import sha256_json
 
 
 def get_label_store_artifact_root(db_path: str) -> Path:
-    return Path(db_path).resolve().parent / "label_store_artifacts"
+    return get_artifact_root(db_path, "label_store_artifacts")
 
 
 def get_label_set_manifest(db_path: str, label_set_id: str) -> dict[str, Any]:
@@ -27,7 +28,8 @@ def get_label_set_summary(db_path: str, label_set_id: str) -> LabelSetSummary:
         label_set_id=manifest["label_set_id"],
         label_spec_id=manifest["label_spec_id"],
         label_spec=label_spec,
-        canonical_bar_set_id=manifest["canonical_bar_set_id"],
+        market_data_parent_id=manifest.get("market_data_parent_id", manifest["canonical_bar_set_id"]),
+        canonical_bar_set_id=manifest.get("canonical_bar_set_id"),
         timeframe=manifest["timeframe"],
         label_column_list=tuple(manifest["label_column_list"]),
         source_observation_count=manifest["source_observation_count"],
@@ -50,7 +52,17 @@ def list_label_set_artifact_rows(db_path: str, label_set_id: str) -> list[LabelR
             label_window_end_ts=row_payload["label_window_end_ts"],
             label_spec_id=row_payload["label_spec_id"],
             label_spec_version=row_payload["label_spec_version"],
-            forward_return_5=float(row_payload["forward_return_5"]),
+            forward_return_5=(
+                None if row_payload.get("forward_return_5") is None else float(row_payload["forward_return_5"])
+            ),
+            forward_return_20=(
+                None if row_payload.get("forward_return_20") is None else float(row_payload["forward_return_20"])
+            ),
+            action_hold_monthly_return=(
+                None
+                if row_payload.get("action_hold_monthly_return") is None
+                else float(row_payload["action_hold_monthly_return"])
+            ),
         )
         for row_payload in _list_label_set_row_payloads(db_path, label_set_id)
     ]
@@ -65,7 +77,8 @@ def _list_label_set_row_payloads(db_path: str, label_set_id: str) -> list[dict[s
 def write_label_set_artifact(
     *,
     db_path: str,
-    canonical_bar_set_id: str,
+    market_data_parent_id: str,
+    canonical_bar_set_id: str | None,
     label_spec_id: str,
     label_spec_version: str,
     timeframe: str,
@@ -87,6 +100,7 @@ def write_label_set_artifact(
         "artifact_type": "label_set",
         "label_spec_id": label_spec_id,
         "label_spec_version": label_spec_version,
+        "market_data_parent_id": market_data_parent_id,
         "canonical_bar_set_id": canonical_bar_set_id,
         "timeframe": timeframe,
         "label_column_list": label_column_list,
@@ -110,6 +124,7 @@ def write_label_set_artifact(
         {
             "artifact_type": manifest["artifact_type"],
             "label_spec_id": label_spec_id,
+            "market_data_parent_id": market_data_parent_id,
             "canonical_bar_set_id": canonical_bar_set_id,
             "timeframe": timeframe,
             "label_column_list": label_column_list,

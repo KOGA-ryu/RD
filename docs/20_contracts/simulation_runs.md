@@ -2,7 +2,7 @@
 - canonical_for: simulation_runs_contract
 - supersedes: none
 - superseded_by: none
-- last_updated: 2026-03-22
+- last_updated: 2026-04-13
 - owner: shared
 
 # Contract: Simulation Runs
@@ -286,6 +286,20 @@ The execution-scoped semantic manifest for `simulation_run` must include:
 - `portfolio_start_ts`
 - `portfolio_end_ts`
 - `content_hash`
+
+For current `rule_strategy` runs, the manifest must also preserve:
+
+- `momentum_formula_family`
+- `gate_formula_family`
+- `cost_application_truth`
+
+Reports and read-time summaries must surface whether those semantics were:
+
+- `explicit`
+- `normalized_legacy`
+- `unresolved`
+
+Legacy normalization is allowed only for known registry-backed current variants and only when the whole required research field set is absent. Partial or unknown provenance remains unresolved and must fail strict compatibility where formula-family truth is required.
 
 `content_hash` must be computed from a deterministic canonical serialization of durable payload components plus deterministic manifest inputs.
 

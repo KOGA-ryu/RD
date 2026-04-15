@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.market_data.ids import sha256_json
+from app.hash_utils import sha256_json
 
 
 def build_feature_spec_id(feature_spec_payload: dict[str, object]) -> str:

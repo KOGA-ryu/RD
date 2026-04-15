@@ -1,4 +1,4 @@
-from app.market_data.lineage_registry import (
+from app.lineage import (
     get_lineage_registry_entry,
     list_lineage_children,
     list_lineage_materializations,
@@ -32,8 +32,11 @@ from app.simulation.retrieval import (
     list_simulation_runs_for_simulation_spec,
 )
 from app.simulation.simulation_spec import (
+    ML_STRATEGY_OLS_MONTHLY_VARIANT,
     SimulationSpec,
     get_default_simulation_spec,
+    get_default_ml_strategy_simulation_spec,
+    get_default_rule_baseline_simulation_spec,
     get_simulation_spec,
 )
 from app.simulation.verification import verify_simulation_run
@@ -47,7 +50,10 @@ __all__ = [
     "SimulationRunVerification",
     "SimulationSpec",
     "SimulationSummaryMetric",
+    "ML_STRATEGY_OLS_MONTHLY_VARIANT",
     "get_default_simulation_spec",
+    "get_default_ml_strategy_simulation_spec",
+    "get_default_rule_baseline_simulation_spec",
     "get_lineage_registry_entry",
     "get_simulation_artifact_root",
     "get_simulation_decision_rows",

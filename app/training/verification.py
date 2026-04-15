@@ -3,12 +3,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from app.artifact_paths import get_artifact_root
 from app.db.connection import get_connection
-from app.market_data.ids import sha256_json
+from app.hash_utils import sha256_json
 from app.training.artifact_models import TrainingRunVerification
 from app.training.artifacts import (
     build_model_artifact_hash,
     get_model_artifact_manifest,
+    get_training_run_diagnostics,
     get_training_run_manifest,
     get_training_run_summary,
 )
@@ -25,6 +27,7 @@ def verify_training_run(db_path: str, training_run_id: str) -> TrainingRunVerifi
     summary = get_training_run_summary(db_path, training_run_id)
     issues: list[str] = []
     metrics_payload = _read_metrics_payload(db_path, training_run_id)
+    diagnostics_payload = get_training_run_diagnostics(db_path, training_run_id)
     model_artifact_manifests = [get_model_artifact_manifest(db_path, model_artifact_id) for model_artifact_id in manifest["model_artifact_ids"]]
 
     computed_hash = sha256_json(
@@ -48,6 +51,7 @@ def verify_training_run(db_path: str, training_run_id: str) -> TrainingRunVerifi
             "dropped_row_count_by_fold_and_reason": manifest["dropped_row_count_by_fold_and_reason"],
             "model_artifact_ids": manifest["model_artifact_ids"],
             "metrics": metrics_payload,
+            "diagnostics": diagnostics_payload,
         }
     )
     if computed_hash != manifest["content_hash"]:
@@ -60,6 +64,8 @@ def verify_training_run(db_path: str, training_run_id: str) -> TrainingRunVerifi
     db_metrics = _list_metric_payloads_from_db(db_path, training_run_id)
     if _sorted_metric_payloads(metrics_payload) != _sorted_metric_payloads(db_metrics):
         issues.append("training run metrics payload does not match db training_metrics")
+    if manifest.get("diagnostics_path") is not None and diagnostics_payload is None:
+        issues.append("training run diagnostics payload is missing")
 
     parent_map = _get_parent_map(db_path, training_run_id)
     if parent_map.get("dataset_build_id") != manifest["dataset_build_id"]:
@@ -85,8 +91,7 @@ def verify_training_run(db_path: str, training_run_id: str) -> TrainingRunVerifi
 
 def _read_metrics_payload(db_path: str, training_run_id: str) -> list[dict[str, object]]:
     path = (
-        Path(db_path).resolve().parent
-        / "training_artifacts"
+        get_artifact_root(db_path, "training_artifacts")
         / "training_runs"
         / training_run_id
         / "metrics.json"
@@ -96,8 +101,7 @@ def _read_metrics_payload(db_path: str, training_run_id: str) -> list[dict[str, 
 
 def _read_model_payload(db_path: str, model_artifact_id: str) -> dict[str, object] | None:
     path = (
-        Path(db_path).resolve().parent
-        / "training_artifacts"
+        get_artifact_root(db_path, "training_artifacts")
         / "model_artifacts"
         / model_artifact_id
         / "model.json"

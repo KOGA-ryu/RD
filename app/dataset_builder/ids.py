@@ -1,14 +1,15 @@
 from __future__ import annotations
 
-from app.market_data.ids import sha256_json
+import hashlib
+import json
 
 
 def build_dataset_spec_id(dataset_spec_payload: dict[str, object]) -> str:
-    return f"dspec_{sha256_json(dataset_spec_payload)}"
+    return f"dspec_{_sha256_json(dataset_spec_payload)}"
 
 
 def build_split_config_id(split_config_payload: dict[str, object]) -> str:
-    return f"splitcfg_{sha256_json(split_config_payload)}"
+    return f"splitcfg_{_sha256_json(split_config_payload)}"
 
 
 def build_dataset_build_id(content_hash: str) -> str:
@@ -37,7 +38,13 @@ def build_observation_id(
         "timeframe": timeframe,
         "as_of_ts": as_of_ts,
     }
-    return f"obs_{sha256_json(payload)}"
+    return f"obs_{_sha256_json(payload)}"
+
+
+def _sha256_json(payload: dict[str, object]) -> str:
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+    ).hexdigest()
 
 
 __all__ = [

@@ -13,10 +13,11 @@ from app.training.artifacts import (
     write_model_artifact,
     write_training_run_artifact,
 )
+from app.training.diagnostics import build_training_diagnostics
 from app.training.ids import build_model_artifact_id, build_training_run_id
 from app.training.serialization import canonicalize_training_float
 from app.training.training_spec import TrainingSpec, get_default_training_spec, get_training_spec
-from app.market_data.lineage_registry import (
+from app.lineage import (
     register_model_artifact,
     register_training_run,
     register_training_spec,
@@ -28,16 +29,24 @@ def run_training(
     db_path: str,
     dataset_build_id: str,
     training_spec_id: str | None = None,
+    training_spec: TrainingSpec | None = None,
+    fold_id: str | None = None,
 ) -> dict[str, Any]:
-    training_spec = get_default_training_spec() if training_spec_id is None else get_training_spec(training_spec_id)
+    if training_spec is not None and training_spec_id is not None:
+        raise ValueError("training_spec and training_spec_id are mutually exclusive")
+    training_spec = (
+        training_spec
+        if training_spec is not None
+        else (get_default_training_spec() if training_spec_id is None else get_training_spec(training_spec_id))
+    )
     training_run_id = build_training_run_id()
     run_started_at = utc_now()
     fit_split_names = list(training_spec.payload["fit_split_names"])
     report_split_names = list(training_spec.payload["report_split_names"])
-    fold_id = "fold_000"
+    resolved_fold_id = "fold_000" if fold_id is None else fold_id
 
-    train_rows = _load_dataset_rows(db_path=db_path, dataset_build_id=dataset_build_id, fold_id=fold_id, split_name="train")
-    test_rows = _load_dataset_rows(db_path=db_path, dataset_build_id=dataset_build_id, fold_id=fold_id, split_name="test")
+    train_rows = _load_dataset_rows(db_path=db_path, dataset_build_id=dataset_build_id, fold_id=resolved_fold_id, split_name="train")
+    test_rows = _load_dataset_rows(db_path=db_path, dataset_build_id=dataset_build_id, fold_id=resolved_fold_id, split_name="test")
     if not train_rows:
         raise ValueError("training run requires at least one train row")
     if not test_rows:
@@ -48,9 +57,14 @@ def run_training(
     _validate_required_columns(train_rows + test_rows, feature_column_list + target_column_list)
 
     model_state = _fit_ols_closed_form(train_rows, feature_column_list, target_column_list[0], fit_intercept=True)
+    diagnostics_payload = build_training_diagnostics(
+        rows=train_rows,
+        feature_column_list=feature_column_list,
+        target_column=target_column_list[0],
+    )
     metrics_payload = _build_metrics_payload(
         training_run_id=training_run_id,
-        fold_id=fold_id,
+        fold_id=resolved_fold_id,
         feature_column_list=feature_column_list,
         target_column=target_column_list[0],
         train_rows=train_rows,
@@ -58,12 +72,12 @@ def run_training(
         model_state=model_state,
     )
     row_count_by_fold_and_split = {
-        fold_id: {
+        resolved_fold_id: {
             "train": len(train_rows),
             "test": len(test_rows),
         }
     }
-    dropped_row_count_by_fold_and_reason = {fold_id: {}}
+    dropped_row_count_by_fold_and_reason = {resolved_fold_id: {}}
 
     model_payload = {
         "model_family": training_spec.payload["model_family"],
@@ -78,7 +92,7 @@ def run_training(
     artifact_hash = build_model_artifact_hash(model_payload)
     model_artifact_id = build_model_artifact_id(
         training_run_id=training_run_id,
-        fold_id=fold_id,
+        fold_id=resolved_fold_id,
         model_role="fold_model",
         artifact_hash=artifact_hash,
     )
@@ -89,7 +103,7 @@ def run_training(
         "training_run_id": training_run_id,
         "dataset_build_id": dataset_build_id,
         "training_spec_id": training_spec.training_spec_id,
-        "fold_id": fold_id,
+        "fold_id": resolved_fold_id,
         "model_role": "fold_model",
         "target_column_list": target_column_list,
         "feature_column_list": feature_column_list,
@@ -114,7 +128,7 @@ def run_training(
         "dataset_build_id": dataset_build_id,
         "training_spec_id": training_spec.training_spec_id,
         "training_spec_version": training_spec.version,
-        "executed_fold_list": [fold_id],
+        "executed_fold_list": [resolved_fold_id],
         "target_column_list": target_column_list,
         "feature_column_list": feature_column_list,
         "sample_weight_column": training_spec.payload["sample_weight_column"],
@@ -137,6 +151,7 @@ def run_training(
         "hardware_profile": None,
         "run_started_at": run_started_at,
         "run_completed_at": run_completed_at,
+        "diagnostics_path": "diagnostics.json",
     }
     run_manifest["content_hash"] = build_training_run_content_hash(
         dataset_build_id=dataset_build_id,
@@ -158,11 +173,13 @@ def run_training(
         dropped_row_count_by_fold_and_reason=dropped_row_count_by_fold_and_reason,
         model_artifact_ids=[model_artifact_id],
         metrics_payload=metrics_payload,
+        diagnostics_payload=diagnostics_payload,
     )
     training_run = write_training_run_artifact(
         db_path=db_path,
         manifest=run_manifest,
         metrics_payload=metrics_payload,
+        diagnostics_payload=diagnostics_payload,
     )
 
     with get_connection(db_path) as conn:
@@ -182,6 +199,7 @@ def run_training(
             materialized_at=run_completed_at,
             manifest_path=training_run["manifest_path"],
             metrics_path=training_run["metrics_path"],
+            diagnostics_path=training_run["diagnostics_path"],
         )
         register_model_artifact(
             conn,

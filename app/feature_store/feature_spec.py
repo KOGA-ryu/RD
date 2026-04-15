@@ -4,13 +4,19 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.feature_store.ids import build_feature_spec_id
-from app.market_data.ids import sha256_json
+from app.hash_utils import sha256_json
+from app.ml_strategy_registry import (
+    ML_STRATEGY_OLS_ACTION_ALIGNED_MONTHLY_VARIANT,
+    ML_STRATEGY_OLS_MONTHLY_PROXY_VARIANT,
+    ML_STRATEGY_OLS_MONTHLY_VARIANT,
+)
 
 
 @dataclass(frozen=True)
 class FeatureSpec:
     timeframe: str = "1d"
     version: str = "v1"
+    canonical_price_basis: str = "raw"
 
     @property
     def feature_spec_id(self) -> str:
@@ -41,7 +47,7 @@ class FeatureSpec:
                 "symbol_namespace": "upper_ticker_v1",
                 "ts_timezone": "UTC",
                 "ts_convention": "bar_end",
-                "price_basis": "raw",
+                "price_basis": self.canonical_price_basis,
             },
             "required_canonical_bar_columns": [
                 "ticker",
@@ -82,15 +88,33 @@ def get_default_feature_spec() -> FeatureSpec:
     return FeatureSpec()
 
 
+def get_default_ml_strategy_feature_spec(*, ml_strategy_variant: str) -> FeatureSpec:
+    if ml_strategy_variant == ML_STRATEGY_OLS_ACTION_ALIGNED_MONTHLY_VARIANT:
+        return FeatureSpec(canonical_price_basis="split_adjusted")
+    if ml_strategy_variant in {
+        ML_STRATEGY_OLS_MONTHLY_VARIANT,
+        ML_STRATEGY_OLS_MONTHLY_PROXY_VARIANT,
+    }:
+        return FeatureSpec()
+    raise KeyError(f"unknown ml_strategy_variant: {ml_strategy_variant}")
+
+
 def get_feature_spec(feature_spec_id: str) -> FeatureSpec:
-    default_spec = get_default_feature_spec()
-    if feature_spec_id != default_spec.feature_spec_id:
-        raise KeyError(f"unknown feature_spec_id: {feature_spec_id}")
-    return default_spec
+    candidates = (
+        get_default_feature_spec(),
+        get_default_ml_strategy_feature_spec(
+            ml_strategy_variant=ML_STRATEGY_OLS_ACTION_ALIGNED_MONTHLY_VARIANT
+        ),
+    )
+    for candidate in candidates:
+        if feature_spec_id == candidate.feature_spec_id:
+            return candidate
+    raise KeyError(f"unknown feature_spec_id: {feature_spec_id}")
 
 
 __all__ = [
     "FeatureSpec",
     "get_default_feature_spec",
+    "get_default_ml_strategy_feature_spec",
     "get_feature_spec",
 ]

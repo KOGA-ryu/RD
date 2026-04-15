@@ -1,25 +1,17 @@
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
-from app.market_data import run_import
+if __package__ in {None, ""}:
+    sys.path.insert(0, os.fspath(Path(__file__).resolve().parents[1]))
 
-DEFAULT_INPUT_DIR = "tests/fixtures"
-DEFAULT_DB_PATH = "data/db/stock_data.sqlite3"
-DEFAULT_SCHEMA_PATH = "app/db/schema.sql"
+from app.cli.main import main as cli_main
 
 
 def main() -> None:
-    input_dir = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_INPUT_DIR
-
-    Path(DEFAULT_DB_PATH).parent.mkdir(parents=True, exist_ok=True)
-
-    run_import(
-        input_dir=input_dir,
-        db_path=DEFAULT_DB_PATH,
-        schema_path=DEFAULT_SCHEMA_PATH,
-    )
+    cli_main()
 
 
 if __name__ == "__main__":

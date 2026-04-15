@@ -1,4 +1,4 @@
-- status: accepted
+- status: archived
 - canonical_for: phase_02_feature_store_review
 - supersedes: none
 - superseded_by: none

@@ -2,7 +2,7 @@
 - canonical_for: post_phase_hardening_import_run_finalization_consistency_task_brief
 - supersedes: none
 - superseded_by: none
-- last_updated: 2026-03-23
+- last_updated: 2026-04-04
 - owner: shared
 
 # Task: Post-Phase Hardening - Import Run Finalization Consistency
@@ -32,7 +32,7 @@ This task exists to close that one window without reopening missing-root-manifes
 
 - current phase control: [../../../current_phase.md](../../../current_phase.md)
 - phase doc: [../../30_build_phases/phase_08_lineage_and_registry.md](../../30_build_phases/phase_08_lineage_and_registry.md)
-- active review: none
+- active review: [../../60_reviews/active/review_post_phase_hardening_import_run_finalization_consistency.md](../../60_reviews/active/review_post_phase_hardening_import_run_finalization_consistency.md)
 - related question packet: none
 
 ## Task Class

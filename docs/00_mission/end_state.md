@@ -237,8 +237,9 @@ This file describes the destination, not the current slice.
 
 Questions about what to build now should defer to:
 
-- `current_phase.md`
-- the active phase doc
+- `docs/10_architecture/current_control_state.md`
+- `docs/10_architecture/program_map.md`
+- `docs/10_architecture/promotion_frontier.md`
 - the active task brief
 
 Questions about what “finished” means should defer first to:

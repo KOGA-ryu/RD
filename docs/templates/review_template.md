@@ -2,7 +2,7 @@
 - canonical_for: review_template
 - supersedes: none
 - superseded_by: none
-- last_updated: 2026-03-22
+- last_updated: 2026-04-13
 - owner: shared
 
 # Review Template
@@ -15,7 +15,7 @@ A review is not a change log and not a planning note.
 Its job is to record:
 - what the slice claimed to do
 - what actually changed
-- whether the change respected the active phase and controlling docs
+- whether the change respected the active control boundary and controlling docs
 - what risks remain
 - what cleanup is still required
 - what should happen next
@@ -27,8 +27,9 @@ A review should make it possible for another reader to decide whether the slice 
 - review_id:
 - status:
 - owner:
-- current_phase:
-- related_phase_doc:
+- current_control_state:
+- related_program_map:
+- related_promotion_frontier:
 - related_task_brief:
 - related_question_packet:
 - reviewed_on:
@@ -64,15 +65,16 @@ Include:
 
 Do not describe a whole phase if the actual slice was narrower.
 
-## Phase And Task Alignment
+## Control And Task Alignment
 
-- current phase control: `[path]`
-- phase doc: `[path]`
+- current control state: `[path]`
+- live roadmap, if relevant: `[path or none]`
+- promotion frontier, if relevant: `[path or none]`
 - task brief: `[path]`
 - related question packet: `[path or none]`
 - endgame: `[path]`
 
-State whether the reviewed slice remained inside the active phase and task brief.
+State whether the reviewed slice remained inside the active control boundary and task brief.
 
 If it did not, say exactly where it widened.
 
@@ -95,8 +97,8 @@ This should usually come from the task brief, not from memory.
 
 Good form:
 - align `prediction_artifacts.md` to `training_runs v2` fold-membership semantics
-- implement the first bounded canonical-bar ingestion path under phase 01
-- clean and synchronize phase-control docs after a contract-layer rewrite
+- implement the first bounded canonical-bar ingestion path under the active market-data lane
+- clean and synchronize live control docs after a control-surface rewrite
 
 ## What Actually Changed
 
@@ -106,7 +108,7 @@ Separate this into:
 
 ### Canonical docs changed
 
-List any architecture, contract, phase-control, or mission docs that changed.
+List any architecture, contract, live-control, or mission docs that changed.
 
 ### Materialization-provenance docs changed
 
@@ -146,7 +148,7 @@ Examples:
 - architecture docs
 - typed-ID rules
 - lineage rules
-- phase definitions
+- live control docs
 
 ### Materialization-provenance surfaces changed
 
@@ -273,7 +275,7 @@ This section prevents the review from quietly reopening the slice.
 Examples:
 - do not expand from canonical bars into feature generation
 - do not expand from contract sync into broad platform rewrites
-- do not start the next phase before control docs move
+- do not widen the live control boundary before control docs move
 - do not add optimization work while correctness checks are still missing
 
 ## Cleanup Needed
@@ -306,7 +308,7 @@ If the reviewed slice:
 - weakens artifact lineage
 - makes timing semantics less explicit
 - blurs semantic-entry rules with materialization-provenance facts
-- expands beyond the active phase or task brief without updating the controlling docs
+- expands beyond the active control boundary or task brief without updating the controlling docs
 - leaves required validation absent while implying acceptance
 - or leaves cleanup undone in a way that confuses the next slice
 

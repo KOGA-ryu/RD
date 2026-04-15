@@ -1,4 +1,4 @@
-- status: accepted
+- status: archived
 - canonical_for: phase_01_market_data_review
 - supersedes: none
 - superseded_by: none

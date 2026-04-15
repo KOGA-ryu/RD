@@ -2,20 +2,23 @@
 - canonical_for: roadmap
 - supersedes: none
 - superseded_by: none
-- last_updated: 2026-03-23
+- last_updated: 2026-04-13
 - owner: shared
 
 # Roadmap
 
 ## Purpose
 
-This file defines the binding phase order for `rudedude`.
+This file defines the historical binding phase order for `rudedude`.
 
 It is a sequencing and status document, not a mission doc, architecture doc, or task brief. Use:
 
-- `current_phase.md` for what is active right now
+- `docs/10_architecture/current_control_state.md` for what is active right now
+- `docs/10_architecture/program_map.md` for the live forward roadmap
 - `docs/30_build_phases/` for per-phase scope and exit criteria
 - active task briefs and reviews for immediate execution control
+
+This file is no longer the live forward roadmap.
 
 ## Status Summary
 
@@ -39,7 +42,8 @@ Phase 00 established the repo’s control plane, hardened the core contract laye
 ### Current Control State
 
 - there is no active numbered build phase
-- accepted control truth lives in [current_phase.md](current_phase.md)
+- the old phase stack is historical
+- live forward control now lives in [docs/10_architecture/program_map.md](docs/10_architecture/program_map.md)
 - any next work should be framed as hardening or endgame review, not phase 09
 
 ## Phase Order
@@ -97,12 +101,13 @@ Later-phase docs may be drafted or refined early for planning purposes, but they
 
 The numbered build-phase sequence is complete.
 
-The immediate goal is no longer a new phase buildout. It is to hold the repo in a truthful post-phase state and support hardening or endgame review work without reopening accepted phase mechanics casually.
+The immediate goal is no longer a new phase buildout. It is to hold the repo in a truthful mature-program state and support hardening, frontier work, and endgame review without reopening accepted phase mechanics casually.
 
 ## Control Notes
 
 - This file tracks phase status and ordering only.
 - It should not duplicate `repo_map.md`.
 - It should not duplicate `endgame.md`.
-- It should not replace `current_phase.md`.
+- It should not replace `docs/10_architecture/current_control_state.md`.
+- It should not replace `docs/10_architecture/program_map.md`.
 - If any of those files disagree with this one, treat the disagreement as a control-surface bug and resolve it explicitly.

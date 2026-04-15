@@ -2,7 +2,7 @@
 - canonical_for: doc_index
 - supersedes: none
 - superseded_by: none
-- last_updated: 2026-04-01
+- last_updated: 2026-04-15
 - owner: shared
 
 # Doc Index
@@ -26,15 +26,17 @@ If two docs disagree, follow the canonical document listed here for that subject
 
 1. [../README.md](../README.md)
 2. [../endgame.md](../endgame.md)
-3. [../current_phase.md](../current_phase.md)
-4. [40_task_briefs/active/task_post_phase_hardening_import_run_finalization_consistency.md](40_task_briefs/active/task_post_phase_hardening_import_run_finalization_consistency.md)
-5. [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
-6. [40_task_briefs/completed/task_phase_08_lineage_and_registry.md](40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
-7. [60_reviews/accepted/review_phase_08_lineage_and_registry.md](60_reviews/accepted/review_phase_08_lineage_and_registry.md)
-8. [00_mission/project_brief.md](00_mission/project_brief.md)
-9. [00_mission/end_state.md](00_mission/end_state.md)
-10. [00_mission/success_criteria.md](00_mission/success_criteria.md)
-11. [70_decisions/adr_0001_ml_first_project_center.md](70_decisions/adr_0001_ml_first_project_center.md)
+3. [10_architecture/current_control_state.md](10_architecture/current_control_state.md)
+4. [10_architecture/program_map.md](10_architecture/program_map.md)
+5. [10_architecture/promotion_frontier.md](10_architecture/promotion_frontier.md)
+6. [10_architecture/build_tasklist.md](10_architecture/build_tasklist.md)
+7. [../current_phase.md](../current_phase.md)
+8. [../roadmap.md](../roadmap.md)
+9. [00_mission/project_brief.md](00_mission/project_brief.md)
+10. [00_mission/end_state.md](00_mission/end_state.md)
+11. [00_mission/success_criteria.md](00_mission/success_criteria.md)
+12. [70_decisions/adr_0001_ml_first_project_center.md](70_decisions/adr_0001_ml_first_project_center.md)
+13. [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
 
 ### Architecture spine
 
@@ -44,6 +46,16 @@ If two docs disagree, follow the canonical document listed here for that subject
 14. [10_architecture/module_responsibilities.md](10_architecture/module_responsibilities.md)
 15. [10_architecture/storage_strategy.md](10_architecture/storage_strategy.md)
 16. [10_architecture/hot_paths_vs_orchestration.md](10_architecture/hot_paths_vs_orchestration.md)
+17. [10_architecture/three_machine_runtime.md](10_architecture/three_machine_runtime.md)
+18. [10_architecture/three_dex_operating_model.md](10_architecture/three_dex_operating_model.md)
+19. [10_architecture/planner_bootstrap_packet.md](10_architecture/planner_bootstrap_packet.md)
+20. [10_architecture/linux_ingest_cutover.md](10_architecture/linux_ingest_cutover.md)
+21. [10_architecture/qnap_nas_ingest_runtime.md](10_architecture/qnap_nas_ingest_runtime.md)
+22. [10_architecture/reference_machine_builds.md](10_architecture/reference_machine_builds.md)
+23. [10_architecture/quant_research_doctrine.md](10_architecture/quant_research_doctrine.md)
+24. [10_architecture/repo_skeleton_roadmap_view.md](10_architecture/repo_skeleton_roadmap_view.md)
+25. [10_architecture/project_shape_doctrine.md](10_architecture/project_shape_doctrine.md)
+26. [10_architecture/strategy_calculator_blueprint.md](10_architecture/strategy_calculator_blueprint.md)
 
 ### Market-data foundation contracts
 
@@ -52,8 +64,10 @@ If two docs disagree, follow the canonical document listed here for that subject
 19. [20_contracts/import_run.md](20_contracts/import_run.md)
 20. [20_contracts/rejected_raw_row_log.md](20_contracts/rejected_raw_row_log.md)
 21. [20_contracts/canonical_bars.md](20_contracts/canonical_bars.md)
-22. [20_contracts/market_data_invariants.md](20_contracts/market_data_invariants.md)
-23. [20_contracts/market_session_filter.md](20_contracts/market_session_filter.md)
+22. [20_contracts/market_history_slice.md](20_contracts/market_history_slice.md)
+23. [20_contracts/market_data_invariants.md](20_contracts/market_data_invariants.md)
+24. [20_contracts/market_session_filter.md](20_contracts/market_session_filter.md)
+25. [20_contracts/market_state_frame_adapter.md](20_contracts/market_state_frame_adapter.md)
 
 ### Reusable ML definition and artifact contracts
 
@@ -95,21 +109,59 @@ If two docs disagree, follow the canonical document listed here for that subject
 
 ### Current execution
 
-- active slice: [../current_phase.md](../current_phase.md)
-- last completed phase definition: [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
-- last completed task brief: [40_task_briefs/completed/task_phase_08_lineage_and_registry.md](40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
-- accepted review: [60_reviews/accepted/review_phase_08_lineage_and_registry.md](60_reviews/accepted/review_phase_08_lineage_and_registry.md)
+- live active control state: [10_architecture/current_control_state.md](10_architecture/current_control_state.md)
+- live forward roadmap: [10_architecture/program_map.md](10_architecture/program_map.md)
+- live promotion frontier: [10_architecture/promotion_frontier.md](10_architecture/promotion_frontier.md)
+- working build tasklist: [10_architecture/build_tasklist.md](10_architecture/build_tasklist.md)
+- legacy current-phase shim: [../current_phase.md](../current_phase.md)
+- historical phase-order record: [../roadmap.md](../roadmap.md)
+- active ML promotion hardening packet: [40_task_briefs/active/task_backtesting_ml_strategy_promotion_hardening.md](40_task_briefs/active/task_backtesting_ml_strategy_promotion_hardening.md)
+- active ML promotion hardening review: [60_reviews/active/review_backtesting_ml_strategy_promotion_hardening.md](60_reviews/active/review_backtesting_ml_strategy_promotion_hardening.md)
+- active execution v1 packet: [40_task_briefs/active/task_execution_v1_cli_first_paper_first.md](40_task_briefs/active/task_execution_v1_cli_first_paper_first.md)
+- active execution v1 review: [60_reviews/active/review_execution_v1_cli_first_paper_first.md](60_reviews/active/review_execution_v1_cli_first_paper_first.md)
+- active market-state calculator pack: [40_task_briefs/active/task_market_state_calculators_pack_1.md](40_task_briefs/active/task_market_state_calculators_pack_1.md)
+- execution run contract: [20_contracts/execution_runs.md](20_contracts/execution_runs.md)
+- execution journal contract: [20_contracts/execution_journal.md](20_contracts/execution_journal.md)
+- completed rule-strategy promotion hardening packet: [40_task_briefs/completed/task_backtesting_rule_strategy_promotion_hardening.md](40_task_briefs/completed/task_backtesting_rule_strategy_promotion_hardening.md)
+- accepted rule-strategy promotion hardening review: [60_reviews/accepted/review_backtesting_rule_strategy_promotion_hardening.md](60_reviews/accepted/review_backtesting_rule_strategy_promotion_hardening.md)
+- control-model reset packet: [40_task_briefs/active/task_control_model_reset_program_governance.md](40_task_briefs/active/task_control_model_reset_program_governance.md)
+- control-model reset review: [60_reviews/active/review_control_model_reset_program_governance.md](60_reviews/active/review_control_model_reset_program_governance.md)
+- planning-ready backtesting program packet: [40_task_briefs/active/task_post_phase_hardening_massive_backtesting_program_v1.md](40_task_briefs/active/task_post_phase_hardening_massive_backtesting_program_v1.md)
+- planning-ready backtesting slice-1 packet: [40_task_briefs/active/task_backtesting_data_validation_and_reporting.md](40_task_briefs/active/task_backtesting_data_validation_and_reporting.md)
+- planning-ready backtesting slice-2 packet: [40_task_briefs/active/task_backtesting_rule_based_baseline_backtests.md](40_task_briefs/active/task_backtesting_rule_based_baseline_backtests.md)
+- planning-ready ML-on-same-harness packet: [40_task_briefs/active/task_backtesting_ml_strategies_on_same_harness.md](40_task_briefs/active/task_backtesting_ml_strategies_on_same_harness.md)
+- planning-ready ML monthly target-alignment packet: [40_task_briefs/active/task_backtesting_ml_strategy_monthly_target_alignment.md](40_task_briefs/active/task_backtesting_ml_strategy_monthly_target_alignment.md)
+- planning-ready ML walk-forward promotion-evaluation packet: [40_task_briefs/active/task_backtesting_ml_strategy_walk_forward_promotion_evaluation.md](40_task_briefs/active/task_backtesting_ml_strategy_walk_forward_promotion_evaluation.md)
+- planning-ready ML exact action-aligned monthly target packet: [40_task_briefs/active/task_backtesting_ml_strategy_action_aligned_monthly_target.md](40_task_briefs/active/task_backtesting_ml_strategy_action_aligned_monthly_target.md)
+- planning-ready ML action-aligned promotion-lane packet: [40_task_briefs/active/task_backtesting_ml_strategy_action_aligned_promotion_lane.md](40_task_briefs/active/task_backtesting_ml_strategy_action_aligned_promotion_lane.md)
+- historical phase stack: [30_build_phases/](30_build_phases/)
 - active question packets: [50_question_packets/active/](50_question_packets/active/)
-- build phases: [30_build_phases/](30_build_phases/)
 
 ### Architecture
 
+- current control state: [10_architecture/current_control_state.md](10_architecture/current_control_state.md)
+- program map: [10_architecture/program_map.md](10_architecture/program_map.md)
+- promotion frontier: [10_architecture/promotion_frontier.md](10_architecture/promotion_frontier.md)
 - system overview: [10_architecture/system_overview.md](10_architecture/system_overview.md)
 - lineage spine: [10_architecture/artifact_lineage.md](10_architecture/artifact_lineage.md)
 - stage data flow: [10_architecture/data_flow.md](10_architecture/data_flow.md)
 - module responsibilities: [10_architecture/module_responsibilities.md](10_architecture/module_responsibilities.md)
 - storage strategy: [10_architecture/storage_strategy.md](10_architecture/storage_strategy.md)
 - hot paths vs orchestration: [10_architecture/hot_paths_vs_orchestration.md](10_architecture/hot_paths_vs_orchestration.md)
+- three-dex operating model: [10_architecture/three_dex_operating_model.md](10_architecture/three_dex_operating_model.md)
+- planner bootstrap packet: [10_architecture/planner_bootstrap_packet.md](10_architecture/planner_bootstrap_packet.md)
+- Linux cutover: [10_architecture/linux_ingest_cutover.md](10_architecture/linux_ingest_cutover.md)
+- QNAP NAS ingest runtime: [10_architecture/qnap_nas_ingest_runtime.md](10_architecture/qnap_nas_ingest_runtime.md)
+- reference machine builds: [10_architecture/reference_machine_builds.md](10_architecture/reference_machine_builds.md)
+- quant research doctrine: [10_architecture/quant_research_doctrine.md](10_architecture/quant_research_doctrine.md)
+- calculator research index: [010_math/calculator_research_index.md](010_math/calculator_research_index.md)
+- calculator math research overview: [010_math/calculator_math_research_overview.md](010_math/calculator_math_research_overview.md)
+- market-state calculator research: [010_math/pack_01_market_state_calculators.md](010_math/pack_01_market_state_calculators.md)
+- repo skeleton roadmap view: [10_architecture/repo_skeleton_roadmap_view.md](10_architecture/repo_skeleton_roadmap_view.md)
+- project shape doctrine: [10_architecture/project_shape_doctrine.md](10_architecture/project_shape_doctrine.md)
+- strategy calculator blueprint: [10_architecture/strategy_calculator_blueprint.md](10_architecture/strategy_calculator_blueprint.md)
+- C++ optimization candidate audit: [10_architecture/cpp_optimization_candidate_audit.md](10_architecture/cpp_optimization_candidate_audit.md)
+- research adoption matrix: [10_architecture/research_adoption_matrix.md](10_architecture/research_adoption_matrix.md)
 
 ### Market-data foundation contracts
 
@@ -118,8 +170,10 @@ If two docs disagree, follow the canonical document listed here for that subject
 - import run: [20_contracts/import_run.md](20_contracts/import_run.md)
 - rejected raw row log: [20_contracts/rejected_raw_row_log.md](20_contracts/rejected_raw_row_log.md)
 - canonical bars: [20_contracts/canonical_bars.md](20_contracts/canonical_bars.md)
+- market history slice: [20_contracts/market_history_slice.md](20_contracts/market_history_slice.md)
 - market data invariants: [20_contracts/market_data_invariants.md](20_contracts/market_data_invariants.md)
 - market session filter: [20_contracts/market_session_filter.md](20_contracts/market_session_filter.md)
+- market-state frame adapter: [20_contracts/market_state_frame_adapter.md](20_contracts/market_state_frame_adapter.md)
 
 ### Reusable ML definition contracts
 
@@ -149,7 +203,7 @@ If two docs disagree, follow the canonical document listed here for that subject
 
 - repo map: [../repo_map.md](../repo_map.md)
 - working method: [../method.md](../method.md)
-- roadmap: [../roadmap.md](../roadmap.md)
+- historical roadmap: [../roadmap.md](../roadmap.md)
 - repo hygiene: [repo_hygiene.md](repo_hygiene.md)
 
 ## What To Read For Specific Questions
@@ -166,10 +220,11 @@ Read in this order:
 
 Read in this order:
 
-1. [../current_phase.md](../current_phase.md)
-2. [40_task_briefs/active/task_post_phase_hardening_import_run_finalization_consistency.md](40_task_briefs/active/task_post_phase_hardening_import_run_finalization_consistency.md)
-3. [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
-4. [60_reviews/accepted/review_phase_08_lineage_and_registry.md](60_reviews/accepted/review_phase_08_lineage_and_registry.md)
+1. [10_architecture/current_control_state.md](10_architecture/current_control_state.md)
+2. [10_architecture/program_map.md](10_architecture/program_map.md)
+3. [10_architecture/promotion_frontier.md](10_architecture/promotion_frontier.md)
+4. [../current_phase.md](../current_phase.md)
+5. [../roadmap.md](../roadmap.md)
 
 ### “How does raw market-data ingestion work?”
 
@@ -187,12 +242,13 @@ Read in this order:
 Read in this order:
 
 1. [20_contracts/feature_spec.md](20_contracts/feature_spec.md)
-2. [20_contracts/feature_store.md](20_contracts/feature_store.md)
-3. [20_contracts/label_spec.md](20_contracts/label_spec.md)
-4. [20_contracts/label_store.md](20_contracts/label_store.md)
-5. [20_contracts/dataset_spec.md](20_contracts/dataset_spec.md)
-6. [20_contracts/split_config.md](20_contracts/split_config.md)
-7. [20_contracts/dataset_builder.md](20_contracts/dataset_builder.md)
+2. [10_architecture/quant_research_doctrine.md](10_architecture/quant_research_doctrine.md)
+3. [20_contracts/feature_store.md](20_contracts/feature_store.md)
+4. [20_contracts/label_spec.md](20_contracts/label_spec.md)
+5. [20_contracts/label_store.md](20_contracts/label_store.md)
+6. [20_contracts/dataset_spec.md](20_contracts/dataset_spec.md)
+7. [20_contracts/split_config.md](20_contracts/split_config.md)
+8. [20_contracts/dataset_builder.md](20_contracts/dataset_builder.md)
 
 ### “How do training, scoring, and simulation fit together?”
 
@@ -218,6 +274,53 @@ Read in this order:
 
 Use [50_question_packets/active/](50_question_packets/active/) and keep the packet aligned with [templates/question_packet_template.md](templates/question_packet_template.md).
 
+### “How should Planner, Builder, and Librarian work together?”
+
+Read in this order:
+
+1. [10_architecture/three_dex_operating_model.md](10_architecture/three_dex_operating_model.md)
+2. [10_architecture/planner_bootstrap_packet.md](10_architecture/planner_bootstrap_packet.md)
+3. [templates/task_brief_template.md](templates/task_brief_template.md)
+4. [templates/curated_source_pack_template.md](templates/curated_source_pack_template.md)
+5. [templates/librarian_improvement_log_template.md](templates/librarian_improvement_log_template.md)
+
+### “How is the repo shaped today and where are the next backtesting lanes?”
+
+Read in this order:
+
+1. [../repo_map.md](../repo_map.md)
+2. [10_architecture/repo_skeleton_roadmap_view.md](10_architecture/repo_skeleton_roadmap_view.md)
+3. [10_architecture/project_shape_doctrine.md](10_architecture/project_shape_doctrine.md)
+4. [10_architecture/strategy_calculator_blueprint.md](10_architecture/strategy_calculator_blueprint.md)
+5. [40_task_briefs/active/task_post_phase_hardening_massive_backtesting_program_v1.md](40_task_briefs/active/task_post_phase_hardening_massive_backtesting_program_v1.md)
+6. [40_task_briefs/active/task_backtesting_data_validation_and_reporting.md](40_task_briefs/active/task_backtesting_data_validation_and_reporting.md)
+7. [40_task_briefs/active/task_backtesting_rule_based_baseline_backtests.md](40_task_briefs/active/task_backtesting_rule_based_baseline_backtests.md)
+
+### “How should new features be shaped so scanner, backtesting, execution, and journaling can reuse them?”
+
+Read in this order:
+
+1. [10_architecture/current_control_state.md](10_architecture/current_control_state.md)
+2. [10_architecture/program_map.md](10_architecture/program_map.md)
+3. [10_architecture/system_overview.md](10_architecture/system_overview.md)
+4. [10_architecture/repo_skeleton_roadmap_view.md](10_architecture/repo_skeleton_roadmap_view.md)
+5. [10_architecture/project_shape_doctrine.md](10_architecture/project_shape_doctrine.md)
+6. [40_task_briefs/active/task_post_phase_hardening_massive_backtesting_program_v1.md](40_task_briefs/active/task_post_phase_hardening_massive_backtesting_program_v1.md)
+
+### “How should strategy research be turned into reusable calculators inside `rudedude`?”
+
+Read in this order:
+
+1. [10_architecture/current_control_state.md](10_architecture/current_control_state.md)
+2. [10_architecture/program_map.md](10_architecture/program_map.md)
+3. [10_architecture/quant_research_doctrine.md](10_architecture/quant_research_doctrine.md)
+4. [10_architecture/project_shape_doctrine.md](10_architecture/project_shape_doctrine.md)
+5. [10_architecture/strategy_calculator_blueprint.md](10_architecture/strategy_calculator_blueprint.md)
+6. [010_math/calculator_research_index.md](010_math/calculator_research_index.md)
+7. [010_math/calculator_math_research_overview.md](010_math/calculator_math_research_overview.md)
+8. [010_math/pack_01_market_state_calculators.md](010_math/pack_01_market_state_calculators.md)
+9. [40_task_briefs/active/task_post_phase_hardening_massive_backtesting_program_v1.md](40_task_briefs/active/task_post_phase_hardening_massive_backtesting_program_v1.md)
+
 ### “Where do I review what just changed?”
 
 If there is an active implementation slice, start with [60_reviews/active/](60_reviews/active/).
@@ -234,14 +337,20 @@ Use this order when documents appear to disagree.
 2. ADRs decide durable architecture choices already accepted.
 3. contract docs in `20_contracts/` decide definition, artifact, run, identity, and registry semantics.
 4. architecture docs in `10_architecture/` decide system structure, stage interpretation, and data-flow shape.
-5. `current_phase.md` and the active phase doc decide what is in scope now.
+5. `current_control_state.md` decides what is active now, `program_map.md` decides the live forward roadmap, and `promotion_frontier.md` decides candidate-level promotion truth.
 6. task briefs, question packets, and reviews support execution but do not override canonical contracts.
 7. archived or superseded docs never override active canonical docs.
 
 ## Active Work Surfaces
 
-- current control state: [../current_phase.md](../current_phase.md)
-- active hardening task brief: [40_task_briefs/active/task_post_phase_hardening_import_run_finalization_consistency.md](40_task_briefs/active/task_post_phase_hardening_import_run_finalization_consistency.md)
+- live current control state: [10_architecture/current_control_state.md](10_architecture/current_control_state.md)
+- live forward roadmap: [10_architecture/program_map.md](10_architecture/program_map.md)
+- live promotion frontier: [10_architecture/promotion_frontier.md](10_architecture/promotion_frontier.md)
+- active rule-side promotion-lane doctrine task brief: [40_task_briefs/active/task_backtesting_rule_strategy_promotion_lane_doctrine.md](40_task_briefs/active/task_backtesting_rule_strategy_promotion_lane_doctrine.md)
+- active rule-side promotion-lane doctrine review: [60_reviews/active/review_backtesting_rule_strategy_promotion_lane_doctrine.md](60_reviews/active/review_backtesting_rule_strategy_promotion_lane_doctrine.md)
+- control-model reset task brief: [40_task_briefs/active/task_control_model_reset_program_governance.md](40_task_briefs/active/task_control_model_reset_program_governance.md)
+- control-model reset review: [60_reviews/active/review_control_model_reset_program_governance.md](60_reviews/active/review_control_model_reset_program_governance.md)
+- legacy current-phase shim: [../current_phase.md](../current_phase.md)
 - last completed phase definition: [30_build_phases/phase_08_lineage_and_registry.md](30_build_phases/phase_08_lineage_and_registry.md)
 - last completed task brief: [40_task_briefs/completed/task_phase_08_lineage_and_registry.md](40_task_briefs/completed/task_phase_08_lineage_and_registry.md)
 - accepted review: [60_reviews/accepted/review_phase_08_lineage_and_registry.md](60_reviews/accepted/review_phase_08_lineage_and_registry.md)

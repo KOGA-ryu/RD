@@ -1,4 +1,4 @@
-- status: completed
+- status: archived
 - canonical_for: phase_02_feature_store_task_brief
 - supersedes: none
 - superseded_by: none

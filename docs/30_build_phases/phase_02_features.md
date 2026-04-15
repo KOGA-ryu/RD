@@ -1,4 +1,4 @@
-- status: completed
+- status: archived
 - canonical_for: phase_02_definition
 - supersedes: none
 - superseded_by: none

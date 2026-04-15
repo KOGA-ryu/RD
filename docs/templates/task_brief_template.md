@@ -2,7 +2,7 @@
 - canonical_for: task_brief_template
 - supersedes: none
 - superseded_by: none
-- last_updated: 2026-03-22
+- last_updated: 2026-04-13
 - owner: shared
 
 # Task Brief Template
@@ -15,8 +15,8 @@ Write this as a concrete result, not a vague intention.
 
 Good examples:
 - align `training_runs.md` to `dataset_builder v2` fold-membership semantics
-- implement the first bounded canonical-bar ingestion path under the active market-data phase
-- clean and synchronize phase-control docs after a contract-layer rewrite
+- implement the first bounded canonical-bar ingestion path under the active market-data lane
+- clean and synchronize live control docs after a control-surface rewrite
 
 ## Why This Task Exists
 
@@ -25,12 +25,13 @@ Explain why this slice is necessary now.
 Include:
 - what changed or was clarified upstream
 - what risk or drift this task is preventing
-- why this task belongs in the current phase rather than later
+- why this task belongs in the current live control state rather than later
 
-## Phase
+## Control Context
 
-- current phase control: `[path]`
-- phase doc: `[path]`
+- current control state: `[path]`
+- live roadmap, if relevant: `[path or none]`
+- promotion frontier, if relevant: `[path or none]`
 - active review: `[path]`
 - related question packet, if any: `[path or none]`
 
@@ -44,6 +45,28 @@ Mark which kind of slice this is:
 - review/remediation
 
 If the slice mixes classes, name the dominant one and state the allowed secondary work explicitly.
+
+## Designated Owner
+
+Mark the primary owner for this task:
+
+- `Builder Dex`
+- `Librarian Dex`
+- `Builder Dex` and `Librarian Dex`
+
+If there is a secondary supporting role, state that explicitly.
+
+## Required Handoff Artifacts
+
+State which downstream artifacts this task must produce.
+
+Typical examples:
+
+- `Implementation Result`
+- `Curated Source Pack`
+- `Librarian Improvement Log`
+
+If the task does not require one of these, say so explicitly.
 
 ## Scope
 
@@ -65,8 +88,9 @@ Include only the files that actually govern the work.
 
 Typical inputs may include:
 - `endgame.md`
-- `current_phase.md`
-- the matching phase doc
+- `docs/10_architecture/current_control_state.md`
+- `docs/10_architecture/program_map.md`
+- `docs/10_architecture/promotion_frontier.md`
 - the relevant architecture docs
 - the relevant contract docs
 - the active review
@@ -147,7 +171,7 @@ Typical constraints may include:
 - repo-relative links only
 - no new source-of-truth docs
 - no runtime metadata leaking into deterministic artifact identity
-- no implementation outside the active phase boundary
+- no widening beyond the active control boundary
 - no silent contract drift
 - no duplicate mission or scope language
 
@@ -175,7 +199,7 @@ List the main ways this task can go wrong.
 Prefer concrete risks over generic caution.
 
 Examples:
-- scope expansion into an unactivated phase
+- scope expansion beyond the active control boundary
 - semantic-entry changes being smuggled into review docs
 - stale active docs remaining in place and confusing future work
 - implementation changing behavior without contract updates
@@ -222,7 +246,7 @@ State the cleanup work that is part of completion.
 Examples:
 - move stale docs out of `active/`
 - update `doc_index.md`
-- update `current_phase.md` if the slice changes phase state
+- update the live control trio if the slice changes control truth
 - archive or supersede replaced docs
 - remove outdated wording from top-level control files
 
@@ -235,7 +259,7 @@ Template text:
 If a proposed change:
 - weakens artifact lineage
 - makes timing semantics less explicit
-- expands the slice past the active phase boundary
+- expands the slice past the active control boundary
 - introduces a new source of truth unnecessarily
 - or changes semantic-entry rules without updating the canonical docs
 

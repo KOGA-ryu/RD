@@ -2,7 +2,7 @@
 - canonical_for: question_packet_template
 - supersedes: none
 - superseded_by: none
-- last_updated: 2026-03-22
+- last_updated: 2026-04-13
 - owner: shared
 
 # Question Packet Template
@@ -76,7 +76,7 @@ Examples:
 - spec docs
 - typed-ID rules
 - lineage architecture docs
-- mission or phase-control docs when scope is the issue
+- mission or live-control docs when scope is the issue
 
 ### Materialization-Provenance Files
 
@@ -100,8 +100,9 @@ If no code should move until the answer lands, state that explicitly.
 List the canonical docs already checked before opening this packet.
 
 At minimum, include:
-- `current_phase.md`
-- the matching phase doc
+- `docs/10_architecture/current_control_state.md`
+- `docs/10_architecture/program_map.md`
+- `docs/10_architecture/promotion_frontier.md`
 - the active task brief
 - the active review, if one exists
 - the relevant architecture docs
@@ -114,7 +115,7 @@ The point of this section is to show that the packet exists because the repo sti
 List the rules the answer must respect.
 
 Typical constraints include:
-- active phase scope
+- active control scope
 - already-locked contract boundaries
 - timing or leakage rules
 - lineage and typed-ID rules

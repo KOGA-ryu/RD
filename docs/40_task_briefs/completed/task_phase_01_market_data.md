@@ -1,4 +1,4 @@
-- status: completed
+- status: archived
 - canonical_for: phase_01_market_data_task_brief
 - supersedes: none
 - superseded_by: none

@@ -2,7 +2,7 @@
 - canonical_for: repo_hygiene
 - supersedes: none
 - superseded_by: none
-- last_updated: 2026-03-22
+- last_updated: 2026-04-13
 - owner: shared
 
 # Repo Hygiene
@@ -15,7 +15,7 @@ In `rudedude`, hygiene is not cosmetic. It protects:
 
 - one coherent project identity
 - one readable artifact and contract graph
-- one trustworthy active phase
+- one trustworthy live control surface
 - one clean handoff path between user, Codex, and reasoning support
 
 A repo that accumulates stale planning docs, duplicate contracts, broken links, or contradictory control files becomes harder to reason about than the code itself.
@@ -47,7 +47,7 @@ Each major subject gets one canonical home.
 Examples:
 
 - finished-state meaning lives in `endgame.md`
-- active slice lives in `current_phase.md`
+- active-now truth lives in `docs/10_architecture/current_control_state.md`
 - artifact semantics live in `docs/20_contracts/`
 - architecture structure lives in `docs/10_architecture/`
 - durable design choices live in `docs/70_decisions/`
@@ -107,7 +107,7 @@ If a change affects:
 - artifact semantics
 - lineage rules
 - typed IDs
-- active phase scope
+- live control scope
 - folder ownership
 - reading order
 
@@ -195,12 +195,13 @@ Examples:
 - a canonical mission doc should not become a review log
 - a review file should not become the only place where a real contract change is described
 
-### 12. Active control surfaces must agree
+### 12. Live control surfaces must agree
 
 The following files must remain mutually consistent for the active slice:
 
-- `current_phase.md`
-- the active phase doc in `docs/30_build_phases/`
+- `docs/10_architecture/current_control_state.md`
+- `docs/10_architecture/program_map.md`
+- `docs/10_architecture/promotion_frontier.md`
 - the active task brief in `docs/40_task_briefs/active/`
 - the active review in `docs/60_reviews/active/`
 
@@ -280,7 +281,9 @@ Historical reference only. Nothing in here should silently govern current work.
 
 After each completed slice:
 
-- update [../current_phase.md](../current_phase.md) if active scope changed
+- update [10_architecture/current_control_state.md](10_architecture/current_control_state.md) if active scope changed
+- update [10_architecture/program_map.md](10_architecture/program_map.md) if live roadmap truth changed
+- update [10_architecture/promotion_frontier.md](10_architecture/promotion_frontier.md) if promotion-frontier truth changed
 - update [doc_index.md](doc_index.md) if reading order, canonical locations, or active surfaces changed
 - move completed task briefs out of `active/`
 - move resolved question packets out of `active/`
@@ -313,15 +316,16 @@ Update together as needed:
 - `docs/20_contracts/lineage_registry.md`
 - `doc_index.md` if reading order changes
 
-### If active phase changes
+### If live control changes
 
 Update together:
 
-- `current_phase.md`
-- corresponding phase doc
+- `docs/10_architecture/current_control_state.md`
+- `docs/10_architecture/program_map.md`
+- `docs/10_architecture/promotion_frontier.md`
 - active task brief
 - active review
-- `roadmap.md` if phase sequencing changed materially
+- `roadmap.md` only if historical phase-order interpretation changed materially
 
 ### If repo structure changes
 
@@ -369,7 +373,9 @@ They are less visible than code bugs, but in a docs-first repo they create the s
 
 ## Related Docs
 
-- [../current_phase.md](../current_phase.md)
+- [10_architecture/current_control_state.md](10_architecture/current_control_state.md)
+- [10_architecture/program_map.md](10_architecture/program_map.md)
+- [10_architecture/promotion_frontier.md](10_architecture/promotion_frontier.md)
 - [doc_index.md](doc_index.md)
 - [../repo_map.md](../repo_map.md)
 - [../method.md](../method.md)

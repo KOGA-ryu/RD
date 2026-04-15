@@ -19,8 +19,12 @@ def test_canonical_bar_spec_exposes_stable_id_hash_and_payload() -> None:
     assert len(spec.content_hash) == 64
     assert spec.version == "v1"
     assert spec.payload == {
+        "adjustment_input_field": "none",
+        "adjustment_source_semantics": "none_raw",
+        "canonical_price_basis": "raw",
         "source": "massive_csv",
         "timeframe": "1d",
+        "volume_adjustment_rule": "none",
     }
     assert spec_from_payload == spec
     assert market_data.CanonicalBarSpec is CanonicalBarSpec

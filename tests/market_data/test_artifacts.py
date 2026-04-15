@@ -20,6 +20,7 @@ from app.market_data.artifacts import (
     list_raw_market_data_source_objects,
     list_rejected_raw_row_log_entries,
 )
+from app.market_data.canonical_bar_spec import CanonicalBarSpec
 from app.market_data.import_runner import run_import
 
 
@@ -211,7 +212,10 @@ def test_rejected_raw_row_log_artifact_is_materialized_for_invalid_rows(tmp_path
     assert rejected_log_manifest["import_run_id"].startswith("irun_")
     assert rejected_log_manifest["raw_market_data_batch_id"].startswith("rmb_")
     assert rejected_log_manifest["canonical_bar_spec_id"].startswith("cbspec_")
-    assert rejected_log_manifest["canonical_bar_spec"] == {"source": "massive_csv", "timeframe": "1d"}
+    assert rejected_log_manifest["canonical_bar_spec"] == CanonicalBarSpec(
+        source="massive_csv",
+        timeframe="1d",
+    ).payload
     assert rejected_log_manifest["canonical_bar_spec_version"] == "v1"
     assert rejected_log_manifest["entry_count_total"] == 1
     assert rejected_log_manifest["audit_completeness_status"] == "complete"

@@ -120,6 +120,8 @@ If two docs disagree, follow the canonical document listed here for that subject
 - active execution v1 packet: [40_task_briefs/active/task_execution_v1_cli_first_paper_first.md](40_task_briefs/active/task_execution_v1_cli_first_paper_first.md)
 - active execution v1 review: [60_reviews/active/review_execution_v1_cli_first_paper_first.md](60_reviews/active/review_execution_v1_cli_first_paper_first.md)
 - active market-state calculator pack: [40_task_briefs/active/task_market_state_calculators_pack_1.md](40_task_briefs/active/task_market_state_calculators_pack_1.md)
+- active market-state calendar adapter review: [60_reviews/active/review_market_state_daily_calendar_adapter.md](60_reviews/active/review_market_state_daily_calendar_adapter.md)
+- active market-state downstream API review: [60_reviews/active/review_market_state_downstream_api.md](60_reviews/active/review_market_state_downstream_api.md)
 - execution run contract: [20_contracts/execution_runs.md](20_contracts/execution_runs.md)
 - execution journal contract: [20_contracts/execution_journal.md](20_contracts/execution_journal.md)
 - completed rule-strategy promotion hardening packet: [40_task_briefs/completed/task_backtesting_rule_strategy_promotion_hardening.md](40_task_briefs/completed/task_backtesting_rule_strategy_promotion_hardening.md)

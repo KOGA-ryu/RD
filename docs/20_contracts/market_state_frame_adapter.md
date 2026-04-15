@@ -15,7 +15,7 @@ calculators.
 The adapter is caller-facing ergonomics over the lower-level NumPy kernels in
 `app.market_state`. It is not a persistence contract, not a feature-store
 contract, and not an authorization for downstream feature, label, backtest, or
-execution paths to depend on it without a later review slice.
+execution paths to depend on the frame adapter without a later review slice.
 
 Import boundary:
 
@@ -85,6 +85,31 @@ Window rules:
 - `min_periods` is positive when provided.
 - `min_periods` cannot exceed `window`.
 - Trailing windows only. Centered windows are not part of this contract.
+
+## Daily Calendar Adapter
+
+The market-state frame layer may use
+`app.market_state.calendar.DailyRegularSessionCalendarAdapter` for v1
+daily expected-bar calculations.
+
+The adapter delegates trading-day truth to `app.market_data.market_calendar`.
+It is intentionally narrow:
+
+- supported frequency: `1D`
+- supported session basis: `regular`
+- returned timestamps: UTC-midnight daily trading-day keys
+- unsupported intraday frequencies or `session_basis = all` must fail
+
+Daily expected timestamps such as `2026-01-05T00:00:00Z` are trading-day keys.
+They are not market open instants, market close instants, auction timestamps, or
+early-close boundary timestamps. Early-close logic may affect whether a date is
+a modeled trading day or associated session metadata; it must not mutate the
+canonical daily timestamp key.
+
+`missing_bar_rate_frame` evaluates each asset over that asset's observed
+timestamp range. It must not count pre-listing or post-observation dates from
+another asset's wider range as missing bars. Full point-in-time listing and
+delisting lifecycle metadata remains future work.
 
 ## Output Envelope
 
@@ -193,10 +218,13 @@ Approved status:
 - isolated Pack 1 infrastructure
 - direct tests
 - research/UI inspection use with explicit imports from `app.market_state.frames`
+- narrow feature-store use of top-level `app.market_state` NumPy kernels when
+  exact feature semantics are parity-tested and documented in
+  [review_market_state_downstream_api.md](../60_reviews/active/review_market_state_downstream_api.md)
 
 Not approved yet:
 
-- feature-store materialization dependency
+- feature-store materialization dependency on `app.market_state.frames`
 - label-store dependency
 - simulation or backtest dependency
 - execution dependency

@@ -21,6 +21,7 @@ def test_frame_adapter_is_not_exported_from_top_level_market_state() -> None:
     assert not hasattr(market_state, "MarketStateFrameContext")
     assert not hasattr(market_state, "simple_return_frame")
     assert not hasattr(market_state, "ewma_volatility_frame")
+    assert not hasattr(market_state, "DailyRegularSessionCalendarAdapter")
 
 
 def test_downstream_modules_do_not_import_frame_adapter() -> None:

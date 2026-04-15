@@ -9,6 +9,7 @@ from app.feature_store.artifacts import write_feature_set_artifact
 from app.feature_store.feature_spec import FeatureSpec, get_default_feature_spec, get_feature_spec
 from app.feature_store.serialization import canonicalize_feature_float
 from app.lineage import register_feature_set, register_feature_spec
+from app.market_state import simple_returns
 
 
 def materialize_feature_set(
@@ -115,6 +116,7 @@ def _build_feature_row_payloads(
     excluded_row_count_total = 0
     for ticker_timeframe in sorted(grouped_rows):
         rows = sorted(grouped_rows[ticker_timeframe], key=lambda row: row["ts"])
+        one_step_returns = simple_returns([row["close"] for row in rows])
         for row_index, current_row in enumerate(rows):
             if row_index < feature_spec.payload["max_lookback_bars"]:
                 excluded_row_count_total += 1
@@ -142,7 +144,7 @@ def _build_feature_row_payloads(
                     "feature_spec_version": feature_spec.version,
                     "close_lag_1": canonicalize_feature_float(close_lag_1),
                     "close_lag_5": canonicalize_feature_float(close_lag_5),
-                    "return_1": canonicalize_feature_float((current_close / close_lag_1) - 1),
+                    "return_1": canonicalize_feature_float(float(one_step_returns[row_index])),
                     "return_5": canonicalize_feature_float((current_close / close_lag_5) - 1),
                     "rolling_mean_5": canonicalize_feature_float(rolling_mean_5),
                     "rolling_std_5": canonicalize_feature_float(rolling_std_5),

@@ -22,6 +22,7 @@ from app.market_state import (
     simple_returns,
     vwap,
 )
+from app.market_state.calendar import DailyRegularSessionCalendarAdapter
 from app.market_state.frames import (
     MarketStateFrameContext,
     adjusted_close_frame,
@@ -318,3 +319,38 @@ def test_health_frames_use_calendar_and_fixed_as_of(bars: pd.DataFrame) -> None:
     assert a_missing["observed_bars"] == 3
     assert a_missing["missing_bar_rate"] == pytest.approx(2 / 5)
     assert stale.loc[stale["asset"] == "A"].iloc[0]["stale_seconds"] == pytest.approx(24 * 60 * 60)
+
+
+def test_missing_bar_rate_uses_asset_local_observed_range() -> None:
+    raw = pd.DataFrame(
+        {
+            "asset": ["A", "A", "B", "B"],
+            "ts": [
+                "2026-01-02T00:00:00Z",
+                "2026-01-06T00:00:00Z",
+                "2026-01-05T00:00:00Z",
+                "2026-01-06T00:00:00Z",
+            ],
+            "open": [10.0, 12.0, 20.0, 21.0],
+            "high": [11.0, 13.0, 21.0, 22.0],
+            "low": [9.0, 11.0, 19.0, 20.0],
+            "close": [10.5, 12.5, 20.5, 21.5],
+            "volume": [100.0, 120.0, 200.0, 210.0],
+        }
+    )
+
+    output = missing_bar_rate_frame(
+        raw,
+        ctx=MarketStateFrameContext(price_basis="raw", session_basis="regular"),
+        calendar=DailyRegularSessionCalendarAdapter(),
+        freq="1D",
+    ).output_value
+
+    a_missing = output.loc[output["asset"] == "A"].iloc[0]
+    b_missing = output.loc[output["asset"] == "B"].iloc[0]
+    assert a_missing["expected_bars"] == 3
+    assert a_missing["observed_bars"] == 2
+    assert a_missing["missing_bars"] == 1
+    assert b_missing["expected_bars"] == 2
+    assert b_missing["observed_bars"] == 2
+    assert b_missing["missing_bars"] == 0

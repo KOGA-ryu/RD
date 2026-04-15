@@ -518,10 +518,10 @@ def missing_bar_rate_frame(
     freq: str,
 ) -> MarketStateOutput:
     bars = normalize_bars_frame(df)
-    start = bars["ts"].min()
-    end = bars["ts"].max()
     rows: list[dict[str, object]] = []
     for asset, group in bars.groupby("asset", sort=False):
+        start = group["ts"].min()
+        end = group["ts"].max()
         expected = calendar.expected_bars(
             start=start,
             end=end,

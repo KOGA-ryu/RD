@@ -11,12 +11,14 @@
 
 - Accepted for isolated merge: yes
 - Approved for top-level frame export: no
-- Approved for downstream imports: no
-- Follow-up slice required before downstream adoption: yes
+- Approved for downstream frame adapter imports: no
+- Approved for exact-parity feature-store NumPy kernel use: yes, after
+  downstream API review
+- Follow-up slice required before broader downstream adoption: yes
 
 Pack 1 is accepted as isolated calculator infrastructure. It is not approved
-for feature-store, label-store, prediction, simulation, backtest, training,
-market-data, or execution integration yet.
+for frame-adapter use in feature-store, label-store, prediction, simulation,
+backtest, training, market-data, or execution paths.
 
 ## Review Metadata
 
@@ -27,6 +29,8 @@ market-data, or execution integration yet.
 - related_program_map: [../../10_architecture/program_map.md](../../10_architecture/program_map.md)
 - related_promotion_frontier: [../../10_architecture/promotion_frontier.md](../../10_architecture/promotion_frontier.md)
 - related_task_brief: [../../40_task_briefs/active/task_market_state_calculators_pack_1.md](../../40_task_briefs/active/task_market_state_calculators_pack_1.md)
+- related_downstream_review: [review_market_state_downstream_api.md](review_market_state_downstream_api.md)
+- related_calendar_review: [review_market_state_daily_calendar_adapter.md](review_market_state_daily_calendar_adapter.md)
 - related_question_packet: none
 - reviewed_on: 2026-04-15
 - reviewer: Dex

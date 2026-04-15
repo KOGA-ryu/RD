@@ -27,6 +27,7 @@ from app.feature_store import (
     verify_feature_sets_for_canonical_bar_set,
     verify_feature_sets_for_feature_spec,
 )
+from app.market_state import simple_returns
 from app.market_data import get_import_run_summary, run_import
 
 
@@ -105,6 +106,19 @@ def test_feature_store_artifact_rows_use_canonical_float_serialization(tmp_path:
     assert artifact_rows[0].return_1 == pytest.approx(0.071428571429, abs=1e-12)
     assert artifact_rows[0].rolling_std_5 == pytest.approx(1.414213562373, abs=1e-12)
     assert artifact_rows[1].return_5 == pytest.approx(0.454545454545, abs=1e-12)
+
+
+def test_feature_store_return_1_matches_market_state_simple_returns_kernel(tmp_path: Path) -> None:
+    db_path, canonical_bar_set_id = _build_canonical_parent(tmp_path, fixture_name="feature_daily_7.csv")
+    artifact = materialize_feature_set(db_path=str(db_path), canonical_bar_set_id=canonical_bar_set_id)
+    rows = list_feature_set_artifact_rows(str(db_path), artifact["feature_set_id"])
+
+    kernel_returns = simple_returns([10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0])
+
+    assert rows[0].as_of_ts == "2024-01-06T00:00:00Z"
+    assert rows[0].return_1 == pytest.approx(float(kernel_returns[5]), abs=1e-12)
+    assert rows[1].as_of_ts == "2024-01-07T00:00:00Z"
+    assert rows[1].return_1 == pytest.approx(float(kernel_returns[6]), abs=1e-12)
 
 
 def test_feature_store_range_retrieval_is_ordered_and_exact_keyed(tmp_path: Path) -> None:

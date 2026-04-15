@@ -43,7 +43,7 @@ or the contract docs. If this file disagrees with a contract, the contract wins.
 - [x] C++ production integration remains unauthorized.
 - [x] Optimization work is parked unless NAS validation or a measured C++ study
   reopens it.
-- [ ] Current active task: Market-State Calculators Pack 1.
+- [ ] Current active task: Pack 1 closure commit.
 
 ## Operating Rules
 
@@ -246,31 +246,38 @@ or the contract docs. If this file disagrees with a contract, the contract wins.
 - [x] Add frame/kernels parity tests where output shape permits.
 - [x] Add import-boundary tests to keep downstream modules from adopting the
   adapter before review.
-- [ ] Review whether feature-store materialization should reuse these
-  primitives in a later slice.
-- [ ] Add session-calendar wrappers without duplicating market-calendar truth.
-- [ ] Decide whether any calculator output deserves a durable artifact contract
-  after downstream consumers are identified.
+- [x] Review whether feature-store materialization should reuse these
+  primitives in a later slice:
+  [review_market_state_downstream_api.md](../60_reviews/active/review_market_state_downstream_api.md).
+- [x] Authorize only exact-parity top-level `app.market_state` NumPy kernel use
+  for feature-store materialization.
+- [x] Keep `app.market_state.frames` unauthorized for feature-store and other
+  downstream paths.
+- [x] Add a daily regular-session calendar adapter without duplicating
+  market-calendar truth.
+- [x] Wire missing-bar frame calculations to asset-local observed ranges.
+- [x] Defer durable market-state calculator artifact contracts until a concrete
+  downstream consumer requires persistence:
+  [review_market_state_daily_calendar_adapter.md](../60_reviews/active/review_market_state_daily_calendar_adapter.md).
 - [ ] Start Pack 2: Signal-Quality Calculators.
 
 ## Next 10 Tasks
 
-1. [ ] Review Pack 1 market-state primitive API before wiring it into feature
-   or backtest paths.
-2. [ ] Review the pandas frame adapter API before downstream integration.
-3. [ ] Decide whether feature-store materialization should call
-   `app.market_state` kernels or `app.market_state.frames` adapters for
-   existing return and rolling calculations.
-4. [ ] Add session-calendar wrappers for overnight, intraday, VWAP,
-   missing-bar, and stale-data calculations.
-5. [ ] Re-check NAS runtime status directly before planning data-dependent work.
-6. [ ] Run DuckDB semantic tick staging on an explicit NAS raw tick sample if
+1. [ ] Start Pack 2: Signal-Quality Calculators.
+2. [ ] Re-check NAS runtime status directly before planning data-dependent work.
+3. [ ] Run DuckDB semantic tick staging on an explicit NAS raw tick sample if
    optimization adoption is reconsidered later.
-7. [ ] Clean or classify the dirty worktree before merge/review.
-8. [ ] Produce a feasible raw market-data parent with enough month-end anchors.
-9. [ ] Run smoke readiness with an explicit parent ID.
-10. [ ] Resume IBKR paper-gateway testing after the local session constraint is
+4. [ ] Produce a feasible raw market-data parent with enough month-end anchors.
+5. [ ] Run smoke readiness with an explicit parent ID.
+6. [ ] Resume IBKR paper-gateway testing after the local session constraint is
    cleared.
+7. [ ] Add exact multi-period return or rolling close-price kernels only if
+   feature-store migration needs them.
+8. [ ] Add full listing/delisting lifecycle metadata before treating
+   missing-bar rates as point-in-time universe truth.
+9. [ ] Add a small routine for refreshing this tasklist after major slices.
+10. [ ] Move accepted Pack 1 review packets out of `active/` when review archive
+   hygiene is next scheduled.
 
 ## Core Commands
 

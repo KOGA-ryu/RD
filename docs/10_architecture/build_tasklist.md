@@ -43,7 +43,7 @@ or the contract docs. If this file disagrees with a contract, the contract wins.
 - [x] C++ production integration remains unauthorized.
 - [x] Optimization work is parked unless NAS validation or a measured C++ study
   reopens it.
-- [ ] Current active task: Pack 1 closure commit.
+- [ ] Current active task: Signal-Quality Calculators Pack 2 planning.
 
 ## Operating Rules
 
@@ -259,23 +259,30 @@ or the contract docs. If this file disagrees with a contract, the contract wins.
 - [x] Defer durable market-state calculator artifact contracts until a concrete
   downstream consumer requires persistence:
   [review_market_state_daily_calendar_adapter.md](../60_reviews/active/review_market_state_daily_calendar_adapter.md).
-- [ ] Start Pack 2: Signal-Quality Calculators.
+- [x] Start Pack 2 as a docs-only planning slice:
+  [task_signal_quality_calculators_pack_2.md](../40_task_briefs/active/task_signal_quality_calculators_pack_2.md).
+- [x] Add Pack 2 signal-quality calculator research:
+  [pack_02_signal_quality_calculators.md](../010_math/pack_02_signal_quality_calculators.md).
+- [ ] Review Pack 2 research and choose the first code-bearing calculator
+  subset.
 
 ## Next 10 Tasks
 
-1. [ ] Start Pack 2: Signal-Quality Calculators.
-2. [ ] Re-check NAS runtime status directly before planning data-dependent work.
-3. [ ] Run DuckDB semantic tick staging on an explicit NAS raw tick sample if
+1. [ ] Review Pack 2 research and choose the first code-bearing calculator
+   subset.
+2. [ ] Decide whether Pack 2 consumes existing label outputs or a dedicated
+   forward-outcome input contract.
+3. [ ] Re-check NAS runtime status directly before planning data-dependent work.
+4. [ ] Run DuckDB semantic tick staging on an explicit NAS raw tick sample if
    optimization adoption is reconsidered later.
-4. [ ] Produce a feasible raw market-data parent with enough month-end anchors.
-5. [ ] Run smoke readiness with an explicit parent ID.
-6. [ ] Resume IBKR paper-gateway testing after the local session constraint is
+5. [ ] Produce a feasible raw market-data parent with enough month-end anchors.
+6. [ ] Run smoke readiness with an explicit parent ID.
+7. [ ] Resume IBKR paper-gateway testing after the local session constraint is
    cleared.
-7. [ ] Add exact multi-period return or rolling close-price kernels only if
+8. [ ] Add exact multi-period return or rolling close-price kernels only if
    feature-store migration needs them.
-8. [ ] Add full listing/delisting lifecycle metadata before treating
+9. [ ] Add full listing/delisting lifecycle metadata before treating
    missing-bar rates as point-in-time universe truth.
-9. [ ] Add a small routine for refreshing this tasklist after major slices.
 10. [ ] Move accepted Pack 1 review packets out of `active/` when review archive
    hygiene is next scheduled.
 

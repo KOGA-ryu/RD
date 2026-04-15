@@ -30,12 +30,13 @@ test, treat the research note as advisory until reconciled.
 
 - [calculator_math_research_overview.md](calculator_math_research_overview.md)
 - [pack_01_market_state_calculators.md](pack_01_market_state_calculators.md)
+- [pack_02_signal_quality_calculators.md](pack_02_signal_quality_calculators.md)
 
 ## Calculator Pack Roadmap
 
 ### Pack 1: Market-State Calculators
 
-Status: active implementation slice.
+Status: implemented and in Pack 1 closure review.
 
 Current implementation task:
 [../40_task_briefs/active/task_market_state_calculators_pack_1.md](../40_task_briefs/active/task_market_state_calculators_pack_1.md)
@@ -54,7 +55,13 @@ Research focus:
 
 ### Pack 2: Signal-Quality Calculators
 
-Status: planned.
+Status: active planning slice.
+
+Current implementation task:
+[../40_task_briefs/active/task_signal_quality_calculators_pack_2.md](../40_task_briefs/active/task_signal_quality_calculators_pack_2.md)
+
+Current research note:
+[pack_02_signal_quality_calculators.md](pack_02_signal_quality_calculators.md)
 
 Research focus:
 

@@ -39,6 +39,9 @@ class CanonicalBarSetSummary:
     ts_timezone: str
     ts_convention: str
     price_basis: str
+    adjustment_input_field: str
+    adjustment_source_semantics: str
+    volume_adjustment_rule: str
 
 
 @dataclass(frozen=True)

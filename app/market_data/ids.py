@@ -16,6 +16,10 @@ def build_canonical_bar_set_id(content_hash: str) -> str:
     return _typed_id("cbs_", content_hash)
 
 
+def build_market_history_slice_id(content_hash: str) -> str:
+    return _typed_id("mhs_", content_hash)
+
+
 def build_import_run_id(import_batch_id: str) -> str:
     return _typed_id("irun_", _sha256_text(import_batch_id))
 
@@ -42,6 +46,10 @@ def raw_market_data_batch_content_hash_from_id(raw_market_data_batch_id: str) ->
 
 def canonical_bar_set_content_hash_from_id(canonical_bar_set_id: str) -> str:
     return _content_hash_from_prefixed_id(canonical_bar_set_id, "cbs_")
+
+
+def market_history_slice_content_hash_from_id(market_history_slice_id: str) -> str:
+    return _content_hash_from_prefixed_id(market_history_slice_id, "mhs_")
 
 
 def _typed_id(prefix: str, payload_hash: str) -> str:
@@ -75,9 +83,11 @@ __all__ = [
     "build_canonical_bar_set_id",
     "build_canonical_bar_spec_id",
     "build_import_run_id",
+    "build_market_history_slice_id",
     "build_raw_market_data_batch_id",
     "build_rejected_raw_row_log_id",
     "canonical_bar_set_content_hash_from_id",
+    "market_history_slice_content_hash_from_id",
     "raw_market_data_batch_content_hash_from_id",
     "sha256_json",
 ]

@@ -18,7 +18,7 @@ from app.market_data.ingest.normalize import normalize_rows
 from app.market_data.ingest.parse import parse_csv_file
 from app.market_data.ingest.report import build_run_summary, print_run_summary
 from app.market_data.ingest.validate import validate_records
-from app.market_data.lineage_registry import (
+from app.lineage import (
     register_canonical_bar_set,
     register_canonical_bar_spec,
     register_import_run_finished,
@@ -85,6 +85,7 @@ def run_import(
     import_batch_id: str | None = None,
     timeframe: str = "1d",
     source: str = "massive_csv",
+    adjustment_source_semantics: str = "none_raw",
 ) -> dict[str, int]:
     # Compatibility note:
     # the storage layer still keys runs by `import_batch_id`, but the orchestration
@@ -93,7 +94,26 @@ def run_import(
     init_db(db_path, schema_path)
 
     raw_market_data_batch = _discover_raw_market_data_batch(input_dir, source)
-    canonical_bar_spec = CanonicalBarSpec(timeframe=timeframe, source=source)
+    canonical_bar_spec = CanonicalBarSpec(
+        timeframe=timeframe,
+        source=source,
+        canonical_price_basis=(
+            "split_adjusted"
+            if adjustment_source_semantics == "vendor_declared_split_adjusted"
+            else "raw"
+        ),
+        adjustment_input_field=(
+            "adj_close"
+            if adjustment_source_semantics != "none_raw"
+            else "none"
+        ),
+        adjustment_source_semantics=adjustment_source_semantics,
+        volume_adjustment_rule=(
+            "inverse_price_adjustment_ratio"
+            if adjustment_source_semantics == "vendor_declared_split_adjusted"
+            else "none"
+        ),
+    )
     import_run_id = import_batch_id or _generate_batch_id()
     progress = ImportRunProgress()
     started_at = _utc_now()
@@ -153,6 +173,7 @@ def run_import(
                     import_run_id=import_run_id,
                     canonical_bar_spec=canonical_bar_spec,
                     progress=progress,
+                    adjustment_source_semantics=adjustment_source_semantics,
                 )
                 source_object_progress = _materialize_source_object(
                     conn=conn,
@@ -401,6 +422,7 @@ def _canonicalize_source_object(
     import_run_id: str,
     canonical_bar_spec: CanonicalBarSpec,
     progress: ImportRunProgress,
+    adjustment_source_semantics: str,
 ) -> CanonicalizationResult:
     progress.current_stage = "parse"
     raw_rows = parse_csv_file(source_object_path)
@@ -413,6 +435,7 @@ def _canonicalize_source_object(
         import_batch_id=import_run_id,
         timeframe=canonical_bar_spec.timeframe,
         source=canonical_bar_spec.source,
+        adjustment_source_semantics=adjustment_source_semantics,
     )
 
     progress.current_stage = "validate"

@@ -61,6 +61,8 @@ def _validate_record(record: PriceBar) -> list[str]:
         "close": record.close,
         "volume": record.volume,
     }
+    if record.adj_close is not None:
+        numeric_fields["adj_close"] = record.adj_close
     numeric_field_errors = False
     for field_name, value in numeric_fields.items():
         if value is None:
@@ -80,6 +82,8 @@ def _validate_record(record: PriceBar) -> list[str]:
             issues.append("open must be between low and high")
         if not (record.low <= record.close <= record.high):
             issues.append("close must be between low and high")
+        if record.adj_close is not None and record.adj_close <= 0:
+            issues.append("adj_close must be > 0 when provided")
 
     return issues
 

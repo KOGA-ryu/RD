@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.rudedude.nightly_massive</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PYTHON_BIN__</string>
+    <string>__REPO_ROOT__/app/main.py</string>
+    <string>nightly-massive</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>DB_PATH</key>
+    <string>__DB_PATH__</string>
+    <key>RAW_ROOT</key>
+    <string>__RAW_ROOT__</string>
+    <key>STAGED_ROOT</key>
+    <string>__STAGED_ROOT__</string>
+    <key>LOG_ROOT</key>
+    <string>__LOG_ROOT__</string>
+    <key>STATE_ROOT</key>
+    <string>__STATE_ROOT__</string>
+    <key>MARKET_HOURS_ONLY</key>
+    <string>true</string>
+    <key>RETENTION_DAYS</key>
+    <string>7</string>
+    <key>BACKLOG_TRADING_DAYS</key>
+    <string>10</string>
+    <key>MIN_FREE_GB</key>
+    <string>100</string>
+  </dict>
+
+  <key>WorkingDirectory</key>
+  <string>__REPO_ROOT__</string>
+
+  <key>StandardOutPath</key>
+  <string>__LOG_ROOT__/launchd-nightly-massive.out</string>
+
+  <key>StandardErrorPath</key>
+  <string>__LOG_ROOT__/launchd-nightly-massive.err</string>
+
+  <key>SoftResourceLimits</key>
+  <dict>
+    <key>NumberOfFiles</key>
+    <integer>4096</integer>
+  </dict>
+
+  <key>HardResourceLimits</key>
+  <dict>
+    <key>NumberOfFiles</key>
+    <integer>8192</integer>
+  </dict>
+
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>1</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>

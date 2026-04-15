@@ -1,0 +1,18 @@
+{
+  "registry_mode": "ticker_keyed_v1",
+  "registry_version": "2026-04-13",
+  "symbols": {
+    "DIA": {
+      "instrument_class": "benchmark_etf"
+    },
+    "IWM": {
+      "instrument_class": "benchmark_etf"
+    },
+    "QQQ": {
+      "instrument_class": "benchmark_etf"
+    },
+    "SPY": {
+      "instrument_class": "benchmark_etf"
+    }
+  }
+}

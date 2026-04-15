@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from app.artifact_paths import get_artifact_root as get_shared_artifact_root
 from app.market_data.artifact_models import (
     CanonicalBarSetSummary,
     ImportRunArtifactSummary,
@@ -17,13 +18,20 @@ from app.market_data.artifact_models import (
     RejectedRawRowLogEntry,
     RejectedRawRowLogSummary,
 )
+from app.market_data.market_parent import (
+    MarketHistorySliceSummary,
+    classify_market_data_parent_id,
+    market_data_parent_sort_key,
+)
 from app.market_data.canonical_bar_spec import CanonicalBarSpec, canonical_bar_spec_from_payload
 from app.market_data.ids import (
     build_canonical_bar_set_id,
     build_import_run_id,
+    build_market_history_slice_id,
     build_raw_market_data_batch_id,
     build_rejected_raw_row_log_id,
     canonical_bar_set_content_hash_from_id,
+    market_history_slice_content_hash_from_id,
     raw_market_data_batch_content_hash_from_id,
     sha256_json,
 )
@@ -31,6 +39,10 @@ from app.models.price_bar import PriceBar
 
 
 def get_artifact_root(db_path: str) -> Path:
+    return _artifact_root(db_path)
+
+
+def get_market_data_artifact_root(db_path: str) -> Path:
     return _artifact_root(db_path)
 
 
@@ -149,6 +161,9 @@ def get_canonical_bar_set_summary(
         ts_timezone=manifest["ts_timezone"],
         ts_convention=manifest["ts_convention"],
         price_basis=manifest["price_basis"],
+        adjustment_input_field=manifest.get("adjustment_input_field", "none"),
+        adjustment_source_semantics=manifest.get("adjustment_source_semantics", "none_raw"),
+        volume_adjustment_rule=manifest.get("volume_adjustment_rule", "none"),
     )
 
 
@@ -168,6 +183,88 @@ def list_canonical_bar_set_rows(
 ) -> list[dict[str, Any]]:
     rows_path = _artifact_root(db_path) / "canonical_bar_sets" / content_hash / "rows.jsonl"
     return _read_jsonl(rows_path)
+
+
+def get_market_history_slice_manifest(
+    db_path: str,
+    content_hash: str,
+) -> dict[str, Any]:
+    return _read_json(_artifact_root(db_path) / "market_history_slices" / content_hash / "manifest.json")
+
+
+def get_market_history_slice_manifest_by_id(
+    db_path: str,
+    market_history_slice_id: str,
+) -> dict[str, Any]:
+    return get_market_history_slice_manifest(
+        db_path,
+        market_history_slice_content_hash_from_id(market_history_slice_id),
+    )
+
+
+def get_market_history_slice_summary(
+    db_path: str,
+    content_hash: str,
+) -> MarketHistorySliceSummary:
+    manifest = get_market_history_slice_manifest(db_path, content_hash)
+    return MarketHistorySliceSummary(
+        market_history_slice_id=manifest["market_history_slice_id"],
+        canonical_bar_spec_id=manifest["canonical_bar_spec_id"],
+        canonical_bar_set_ids=tuple(manifest["canonical_bar_set_ids"]),
+        content_hash=manifest["content_hash"],
+        emitted_row_count=manifest["emitted_row_count"],
+        unique_trading_date_count=manifest["unique_trading_date_count"],
+        duplicate_identical_count=manifest["duplicate_identical_count"],
+        duplicate_conflict_count=manifest["duplicate_conflict_count"],
+        ts_timezone=manifest["ts_timezone"],
+        ts_convention=manifest["ts_convention"],
+        price_basis=manifest["price_basis"],
+        timeframe=manifest["timeframe"],
+    )
+
+
+def get_market_history_slice_summary_by_id(
+    db_path: str,
+    market_history_slice_id: str,
+) -> MarketHistorySliceSummary:
+    return get_market_history_slice_summary(
+        db_path,
+        market_history_slice_content_hash_from_id(market_history_slice_id),
+    )
+
+
+def list_market_history_slice_rows(
+    db_path: str,
+    content_hash: str,
+) -> list[dict[str, Any]]:
+    rows_path = _artifact_root(db_path) / "market_history_slices" / content_hash / "rows.jsonl"
+    return _read_jsonl(rows_path)
+
+
+def get_market_data_parent_manifest_by_id(
+    db_path: str,
+    market_data_parent_id: str,
+) -> dict[str, Any]:
+    parent_class = classify_market_data_parent_id(market_data_parent_id)
+    if parent_class == "canonical_bar_set":
+        return get_canonical_bar_set_manifest_by_id(db_path, market_data_parent_id)
+    return get_market_history_slice_manifest_by_id(db_path, market_data_parent_id)
+
+
+def list_market_data_parent_rows_by_id(
+    db_path: str,
+    market_data_parent_id: str,
+) -> list[dict[str, Any]]:
+    parent_class = classify_market_data_parent_id(market_data_parent_id)
+    if parent_class == "canonical_bar_set":
+        return list_canonical_bar_set_rows(
+            db_path,
+            canonical_bar_set_content_hash_from_id(market_data_parent_id),
+        )
+    return list_market_history_slice_rows(
+        db_path,
+        market_history_slice_content_hash_from_id(market_data_parent_id),
+    )
 
 
 def get_import_run_manifest(
@@ -410,7 +507,12 @@ def materialize_canonical_bar_set(
     rejected_row_count_total: int,
 ) -> dict[str, Any]:
     deduped_rows = _dedupe_canonical_rows(committed_valid_records)
-    row_payloads = [_price_bar_payload(row) for row in deduped_rows]
+    row_payloads = [_price_bar_payload(row, canonical_bar_spec=canonical_bar_spec) for row in deduped_rows]
+    adjusted_verification = _build_adjusted_verification_for_canonical_rows(
+        deduped_rows=deduped_rows,
+        row_payloads=row_payloads,
+        canonical_bar_spec=canonical_bar_spec,
+    )
     duplicate_identical_count = max(len(committed_valid_records) - len(deduped_rows), 0)
     rejected_row_count_by_reason = dict(
         sorted(Counter(entry["rejection_reason_primary"] for entry in rejected_entries).items())
@@ -428,7 +530,11 @@ def materialize_canonical_bar_set(
         "timeframe_list": sorted({row["timeframe"] for row in row_payloads}),
         "ts_timezone": "UTC",
         "ts_convention": "bar_end",
-        "price_basis": "raw",
+        "price_basis": canonical_bar_spec.canonical_price_basis,
+        "adjustment_input_field": canonical_bar_spec.adjustment_input_field,
+        "adjustment_source_semantics": canonical_bar_spec.adjustment_source_semantics,
+        "volume_adjustment_rule": canonical_bar_spec.volume_adjustment_rule,
+        **adjusted_verification,
         "source_reference_list": sorted(source_reference_list),
         "source_precedence_policy": "none",
         "source_observation_count": source_observation_count,
@@ -464,6 +570,85 @@ def materialize_canonical_bar_set(
     return {
         "manifest": manifest,
         "canonical_bar_set_id": manifest["canonical_bar_set_id"],
+        "content_hash": manifest["content_hash"],
+        "artifact_dir": str(artifact_dir),
+        "manifest_path": str(manifest_path),
+        "rows_path": str(rows_path),
+    }
+
+
+def materialize_market_history_slice(
+    *,
+    db_path: str,
+    parent_manifests: list[dict[str, Any]],
+    canonical_bar_set_ids: list[str],
+    semantic_row_payloads: list[dict[str, Any]],
+    duplicate_identical_count: int,
+    duplicate_conflict_count: int,
+) -> dict[str, Any]:
+    if not parent_manifests:
+        raise ValueError("at least one canonical parent is required")
+    if duplicate_conflict_count != 0:
+        raise ValueError("market history slice cannot materialize with conflicting duplicate observation keys")
+
+    first_manifest = parent_manifests[0]
+    unique_trading_date_count = len({str(row["ts"])[:10] for row in semantic_row_payloads})
+    adjusted_verification = _build_adjusted_verification_for_slice_parents(parent_manifests)
+    manifest = {
+        "artifact_type": "market_history_slice",
+        "canonical_bar_spec_id": first_manifest["canonical_bar_spec_id"],
+        "canonical_bar_spec_version": first_manifest["canonical_bar_spec_version"],
+        "canonical_bar_set_ids": sorted(canonical_bar_set_ids),
+        "canonical_parent_count": len(canonical_bar_set_ids),
+        "symbol_namespace": first_manifest["symbol_namespace"],
+        "timeframe": first_manifest["timeframe_list"][0],
+        "timeframe_list": list(first_manifest["timeframe_list"]),
+        "ts_timezone": first_manifest["ts_timezone"],
+        "ts_convention": first_manifest["ts_convention"],
+        "price_basis": first_manifest["price_basis"],
+        "adjustment_input_field": first_manifest.get("adjustment_input_field", "none"),
+        "adjustment_source_semantics": first_manifest.get("adjustment_source_semantics", "none_raw"),
+        "volume_adjustment_rule": first_manifest.get("volume_adjustment_rule", "none"),
+        **adjusted_verification,
+        "source_observation_count": len(semantic_row_payloads) + duplicate_identical_count,
+        "emitted_row_count": len(semantic_row_payloads),
+        "duplicate_identical_count": duplicate_identical_count,
+        "duplicate_conflict_count": duplicate_conflict_count,
+        "unique_trading_date_count": unique_trading_date_count,
+        "created_at": _utc_now(),
+        "code_version": None,
+        "environment_reference": None,
+    }
+    manifest["content_hash"] = _sha256_json(
+        {
+            "artifact_type": manifest["artifact_type"],
+            "canonical_bar_spec_id": manifest["canonical_bar_spec_id"],
+            "canonical_bar_set_ids": manifest["canonical_bar_set_ids"],
+            "symbol_namespace": manifest["symbol_namespace"],
+            "timeframe": manifest["timeframe"],
+            "ts_timezone": manifest["ts_timezone"],
+            "ts_convention": manifest["ts_convention"],
+            "price_basis": manifest["price_basis"],
+            "duplicate_identical_count": duplicate_identical_count,
+            "duplicate_conflict_count": duplicate_conflict_count,
+            "rows": semantic_row_payloads,
+        }
+    )
+    manifest["market_history_slice_id"] = build_market_history_slice_id(manifest["content_hash"])
+
+    artifact_dir = _artifact_root(db_path) / "market_history_slices" / manifest["content_hash"]
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    rows_path = artifact_dir / "rows.jsonl"
+    manifest_path = artifact_dir / "manifest.json"
+    if not rows_path.exists():
+        _write_jsonl(rows_path, semantic_row_payloads)
+    if not manifest_path.exists():
+        _write_json(manifest_path, manifest)
+    else:
+        manifest = _read_json(manifest_path)
+    return {
+        "manifest": manifest,
+        "market_history_slice_id": manifest["market_history_slice_id"],
         "content_hash": manifest["content_hash"],
         "artifact_dir": str(artifact_dir),
         "manifest_path": str(manifest_path),
@@ -657,7 +842,7 @@ def materialize_import_run_manifest(
 
 
 def _artifact_root(db_path: str) -> Path:
-    return Path(db_path).resolve().parent / "market_data_artifacts"
+    return get_shared_artifact_root(db_path, "market_data_artifacts")
 
 
 def _dedupe_canonical_rows(rows: list[PriceBar]) -> list[PriceBar]:
@@ -668,7 +853,31 @@ def _dedupe_canonical_rows(rows: list[PriceBar]) -> list[PriceBar]:
     return list(deduped.values())
 
 
-def _price_bar_payload(row: PriceBar) -> dict[str, Any]:
+def _price_bar_payload(row: PriceBar, *, canonical_bar_spec: CanonicalBarSpec) -> dict[str, Any]:
+    if canonical_bar_spec.canonical_price_basis == "split_adjusted":
+        if canonical_bar_spec.adjustment_source_semantics != "vendor_declared_split_adjusted":
+            raise ValueError("split_adjusted canonical rows require vendor_declared_split_adjusted semantics")
+        if row.adj_close is None:
+            raise ValueError("split_adjusted canonical rows require adj_close on every source record")
+        if row.close <= 0:
+            raise ValueError("split_adjusted canonical rows require positive raw close")
+        adjustment_ratio = float(row.adj_close) / float(row.close)
+        if adjustment_ratio <= 0:
+            raise ValueError("split_adjusted canonical rows require positive adjustment ratio")
+        return {
+            "ticker": row.ticker,
+            "timeframe": row.timeframe,
+            "ts": row.ts,
+            "open": row.open * adjustment_ratio,
+            "high": row.high * adjustment_ratio,
+            "low": row.low * adjustment_ratio,
+            "close": row.close * adjustment_ratio,
+            "volume": float(row.volume) / adjustment_ratio,
+            "source": row.source,
+            "raw_close": row.close,
+            "adj_close": row.adj_close,
+            "adjustment_ratio": adjustment_ratio,
+        }
     return {
         "ticker": row.ticker,
         "timeframe": row.timeframe,
@@ -680,6 +889,172 @@ def _price_bar_payload(row: PriceBar) -> dict[str, Any]:
         "volume": row.volume,
         "source": row.source,
     }
+
+
+def _build_adjusted_verification_for_canonical_rows(
+    *,
+    deduped_rows: list[PriceBar],
+    row_payloads: list[dict[str, Any]],
+    canonical_bar_spec: CanonicalBarSpec,
+) -> dict[str, Any]:
+    if canonical_bar_spec.canonical_price_basis != "split_adjusted":
+        return {
+            "adjusted_metadata_status": "blocked",
+            "adjusted_observed_consistency_status": "not_checked",
+            "adjusted_observed_check_row_count": 0,
+            "adjusted_observed_check_failure_count": 0,
+            "adjusted_verification_status": "blocked",
+            "adjusted_verification_reason": "raw_price_basis",
+            "adjusted_open_provenance_status": "blocked",
+            "adjusted_open_provenance_reason": "raw_price_basis",
+        }
+    if canonical_bar_spec.adjustment_input_field != "adj_close":
+        return {
+            "adjusted_metadata_status": "blocked",
+            "adjusted_observed_consistency_status": "not_checked",
+            "adjusted_observed_check_row_count": 0,
+            "adjusted_observed_check_failure_count": 0,
+            "adjusted_verification_status": "blocked",
+            "adjusted_verification_reason": "missing_adj_close_input",
+            "adjusted_open_provenance_status": "blocked",
+            "adjusted_open_provenance_reason": "missing_adj_close_input",
+        }
+    if canonical_bar_spec.adjustment_source_semantics != "vendor_declared_split_adjusted":
+        return {
+            "adjusted_metadata_status": "blocked",
+            "adjusted_observed_consistency_status": "not_checked",
+            "adjusted_observed_check_row_count": 0,
+            "adjusted_observed_check_failure_count": 0,
+            "adjusted_verification_status": "blocked",
+            "adjusted_verification_reason": "unsupported_adjustment_source_semantics",
+            "adjusted_open_provenance_status": "blocked",
+            "adjusted_open_provenance_reason": "unsupported_adjustment_source_semantics",
+        }
+    if canonical_bar_spec.volume_adjustment_rule != "inverse_price_adjustment_ratio":
+        return {
+            "adjusted_metadata_status": "blocked",
+            "adjusted_observed_consistency_status": "not_checked",
+            "adjusted_observed_check_row_count": 0,
+            "adjusted_observed_check_failure_count": 0,
+            "adjusted_verification_status": "blocked",
+            "adjusted_verification_reason": "unsupported_volume_adjustment_rule",
+            "adjusted_open_provenance_status": "blocked",
+            "adjusted_open_provenance_reason": "unsupported_volume_adjustment_rule",
+        }
+    failure_count = 0
+    first_failure_reason: str | None = None
+    open_failure_count = 0
+    first_open_failure_reason: str | None = None
+    for source_row, emitted_row in zip(deduped_rows, row_payloads, strict=True):
+        if source_row.adj_close is None or source_row.close <= 0:
+            failure_count += 1
+            first_failure_reason = first_failure_reason or "missing_adj_close_input"
+            continue
+        adjustment_ratio = float(source_row.adj_close) / float(source_row.close)
+        if not _float_within_tolerance(float(emitted_row["adjustment_ratio"]), adjustment_ratio):
+            failure_count += 1
+            first_failure_reason = first_failure_reason or "adjustment_ratio_observed_mismatch"
+        if not _float_within_tolerance(float(emitted_row["close"]), float(source_row.adj_close)):
+            failure_count += 1
+            first_failure_reason = first_failure_reason or "adjusted_close_observed_mismatch"
+        if not _float_within_tolerance(float(emitted_row["open"]), float(source_row.open) * adjustment_ratio):
+            failure_count += 1
+            open_failure_count += 1
+            first_failure_reason = first_failure_reason or "adjusted_open_observed_mismatch"
+            first_open_failure_reason = first_open_failure_reason or "adjusted_open_observed_mismatch"
+        if not _float_within_tolerance(float(emitted_row["volume"]) * adjustment_ratio, float(source_row.volume)):
+            failure_count += 1
+            first_failure_reason = first_failure_reason or "inverse_volume_adjustment_observed_mismatch"
+    return {
+        "adjusted_metadata_status": "metadata_valid",
+        "adjusted_observed_consistency_status": (
+            "observed_consistent" if failure_count == 0 else "observed_inconsistent"
+        ),
+        "adjusted_observed_check_row_count": len(row_payloads),
+        "adjusted_observed_check_failure_count": failure_count,
+        "adjusted_verification_status": "verified" if failure_count == 0 else "blocked",
+        "adjusted_verification_reason": None if failure_count == 0 else first_failure_reason,
+        "adjusted_open_provenance_status": "verified" if open_failure_count == 0 else "blocked",
+        "adjusted_open_provenance_reason": None if open_failure_count == 0 else first_open_failure_reason,
+    }
+
+
+def _build_adjusted_verification_for_slice_parents(parent_manifests: list[dict[str, Any]]) -> dict[str, Any]:
+    if any(parent.get("adjusted_verification_status") != "verified" for parent in parent_manifests):
+        reason = next(
+            (
+                str(parent.get("adjusted_verification_reason"))
+                for parent in parent_manifests
+                if parent.get("adjusted_verification_status") != "verified"
+            ),
+            "parent_adjusted_verification_blocked",
+        )
+        failure_count = sum(int(parent.get("adjusted_observed_check_failure_count", 0)) for parent in parent_manifests)
+        check_row_count = sum(int(parent.get("adjusted_observed_check_row_count", 0)) for parent in parent_manifests)
+        return {
+            "adjusted_metadata_status": "blocked",
+            "adjusted_observed_consistency_status": "not_checked" if check_row_count == 0 else "observed_inconsistent",
+            "adjusted_observed_check_row_count": check_row_count,
+            "adjusted_observed_check_failure_count": failure_count,
+            "adjusted_verification_status": "blocked",
+            "adjusted_verification_reason": reason,
+            "adjusted_open_provenance_status": "blocked",
+            "adjusted_open_provenance_reason": next(
+                (
+                    str(parent.get("adjusted_open_provenance_reason"))
+                    for parent in parent_manifests
+                    if parent.get("adjusted_open_provenance_status") != "verified"
+                ),
+                reason,
+            ),
+        }
+    if any(parent.get("adjusted_open_provenance_status") != "verified" for parent in parent_manifests):
+        reason = next(
+            (
+                str(parent.get("adjusted_open_provenance_reason"))
+                for parent in parent_manifests
+                if parent.get("adjusted_open_provenance_status") != "verified"
+            ),
+            "parent_adjusted_open_provenance_blocked",
+        )
+        return {
+            "adjusted_metadata_status": "metadata_valid",
+            "adjusted_observed_consistency_status": "observed_consistent",
+            "adjusted_observed_check_row_count": sum(
+                int(parent.get("adjusted_observed_check_row_count", 0)) for parent in parent_manifests
+            ),
+            "adjusted_observed_check_failure_count": sum(
+                int(parent.get("adjusted_observed_check_failure_count", 0)) for parent in parent_manifests
+            ),
+            "adjusted_verification_status": "verified",
+            "adjusted_verification_reason": None,
+            "adjusted_open_provenance_status": "blocked",
+            "adjusted_open_provenance_reason": reason,
+        }
+    return {
+        "adjusted_metadata_status": "metadata_valid",
+        "adjusted_observed_consistency_status": "observed_consistent",
+        "adjusted_observed_check_row_count": sum(
+            int(parent.get("adjusted_observed_check_row_count", 0)) for parent in parent_manifests
+        ),
+        "adjusted_observed_check_failure_count": 0,
+        "adjusted_verification_status": "verified",
+        "adjusted_verification_reason": None,
+        "adjusted_open_provenance_status": "verified",
+        "adjusted_open_provenance_reason": None,
+    }
+
+
+def _float_within_tolerance(left: float, right: float) -> bool:
+    difference = abs(left - right)
+    if difference <= 1e-8:
+        return True
+    largest = max(abs(left), abs(right), 1.0)
+    return difference / largest <= 1e-8
+
+
+def rows_conflict(left: dict[str, Any], right: dict[str, Any]) -> bool:
+    return _canonical_json(left) != _canonical_json(right)
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
@@ -725,3 +1100,39 @@ def _sha256_bytes(value: bytes) -> str:
 
 def _utc_now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+__all__ = [
+    "filter_rejected_raw_row_log_entries",
+    "get_artifact_root",
+    "get_canonical_bar_set_manifest",
+    "get_canonical_bar_set_manifest_by_id",
+    "get_canonical_bar_set_summary",
+    "get_canonical_bar_set_summary_by_id",
+    "get_import_run_manifest",
+    "get_import_run_summary",
+    "get_market_data_artifact_root",
+    "get_market_data_parent_manifest_by_id",
+    "get_market_history_slice_manifest",
+    "get_market_history_slice_manifest_by_id",
+    "get_market_history_slice_summary",
+    "get_market_history_slice_summary_by_id",
+    "get_raw_market_data_batch_manifest",
+    "get_raw_market_data_batch_manifest_by_id",
+    "get_raw_market_data_batch_summary",
+    "get_raw_market_data_batch_summary_by_id",
+    "get_raw_market_data_source_object_bytes",
+    "get_rejected_raw_row_log_manifest",
+    "get_rejected_raw_row_log_summary",
+    "list_canonical_bar_set_rows",
+    "list_market_data_parent_rows_by_id",
+    "list_market_history_slice_rows",
+    "materialize_canonical_bar_set",
+    "materialize_import_run_manifest",
+    "materialize_market_history_slice",
+    "materialize_raw_market_data_batch",
+    "materialize_rejected_raw_row_log",
+    "rows_conflict",
+    "list_raw_market_data_source_objects",
+    "list_rejected_raw_row_log_entries",
+]

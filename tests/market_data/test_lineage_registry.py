@@ -10,7 +10,7 @@ from app.market_data import import_runner
 from app.market_data.artifacts import get_import_run_summary
 from app.market_data.ids import build_import_run_id
 from app.market_data.import_runner import run_import
-from app.market_data.lineage_registry import (
+from app.lineage import (
     get_lineage_registry_entry,
     get_registry_entry,
     list_lineage_children,

@@ -1,0 +1,20 @@
+[Unit]
+Description=Rudedude market snapshot export
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=__RUN_USER__
+Group=__RUN_GROUP__
+WorkingDirectory=__REPO_ROOT__
+Environment=DB_PATH=__DB_PATH__
+Environment=LOG_ROOT=__LOG_ROOT__
+Environment=MARKET_SNAPSHOT_ROOT=__MARKET_SNAPSHOT_ROOT__
+ExecStart=__PYTHON_BIN__ __REPO_ROOT__/app/main.py market-snapshot-export --db-path __DB_PATH__ --snapshot-root __MARKET_SNAPSHOT_ROOT__ --log-root __LOG_ROOT__ --skip-if-no-change
+StandardOutput=append:__LOG_ROOT__/systemd-market-snapshot.out
+StandardError=append:__LOG_ROOT__/systemd-market-snapshot.err
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

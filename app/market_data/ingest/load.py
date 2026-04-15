@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 
 from app.db.queries import (
     build_rejected_record_values,
+    insert_price_bars,
     insert_price_bar,
     insert_rejected_rows,
     is_price_bar_duplicate_error,
@@ -13,6 +14,22 @@ from app.models.price_bar import PriceBar
 
 
 def load_valid_records(conn: sqlite3.Connection, records: list[PriceBar]) -> dict[str, int]:
+    if not records:
+        return {
+            "rows_inserted": 0,
+            "rows_duplicates_skipped": 0,
+        }
+
+    try:
+        inserted_count = insert_price_bars(conn, records)
+        return {
+            "rows_inserted": inserted_count,
+            "rows_duplicates_skipped": 0,
+        }
+    except sqlite3.IntegrityError as error:
+        if not is_price_bar_duplicate_error(error):
+            raise
+
     inserted_count = 0
     duplicate_count = 0
 

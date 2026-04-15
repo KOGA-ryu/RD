@@ -1,0 +1,29 @@
+[Unit]
+Description=Rudedude nightly Massive ingest
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=__RUN_USER__
+Group=__RUN_GROUP__
+WorkingDirectory=__REPO_ROOT__
+Environment=DB_PATH=__DB_PATH__
+Environment=RAW_ROOT=__RAW_ROOT__
+Environment=STAGED_ROOT=__STAGED_ROOT__
+Environment=LOG_ROOT=__LOG_ROOT__
+Environment=STATE_ROOT=__STATE_ROOT__
+Environment=REMOTE_ROOT=__REMOTE_ROOT__
+Environment=MARKET_SNAPSHOT_ROOT=__MARKET_SNAPSHOT_ROOT__
+Environment=SEMANTIC_LANE=marketdate
+Environment=MARKET_HOURS_ONLY=true
+Environment=RETENTION_DAYS=7
+Environment=BACKLOG_TRADING_DAYS=10
+Environment=MIN_FREE_GB=100
+ExecStart=/bin/sh -lc '__PYTHON_BIN__ __REPO_ROOT__/app/main.py nightly-massive && __PYTHON_BIN__ __REPO_ROOT__/app/main.py market-snapshot-export --skip-if-no-change'
+StandardOutput=append:__LOG_ROOT__/systemd-nightly-massive.out
+StandardError=append:__LOG_ROOT__/systemd-nightly-massive.err
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

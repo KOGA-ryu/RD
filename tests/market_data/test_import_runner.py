@@ -7,7 +7,7 @@ import pytest
 
 from app.db.connection import get_connection
 from app.market_data import import_runner
-from app.market_data.lineage_registry import get_registry_entry, list_materialization_records
+from app.lineage import get_registry_entry, list_materialization_records
 from app.market_data.ids import build_import_run_id
 from app.market_data.import_runner import run_import
 

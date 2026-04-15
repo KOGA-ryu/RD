@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Rudedude nightly Massive ingest at 01:00
+
+[Timer]
+OnCalendar=*-*-* 01:00:00
+Persistent=true
+Unit=rudedude-nightly-massive.service
+
+[Install]
+WantedBy=timers.target

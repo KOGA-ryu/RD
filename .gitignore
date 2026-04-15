@@ -4,6 +4,10 @@ __pycache__/
 .pytest_cache/
 .venv
 .venv/
+data/*.sqlite3
 data/db/*.sqlite3
+data/db/market_data_artifacts/
+data/db/prediction_artifacts/
 .env
+.stfolder/
 2025-11-05.csv.gz

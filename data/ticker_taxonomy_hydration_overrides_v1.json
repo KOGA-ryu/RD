@@ -1,0 +1,80 @@
+{
+  "APD": {
+    "industry": "Specialty Chemicals",
+    "reason": "StockAnalysis company profile page did not expose parsable sector/industry state during the second production batch run.",
+    "sector": "Materials",
+    "source_url": "https://stockanalysis.com/stocks/apd/company/"
+  },
+  "ATR": {
+    "industry": "Medical Instruments & Supplies",
+    "reason": "StockAnalysis company profile page did not expose parsable sector/industry state during the second production batch run.",
+    "sector": "Healthcare",
+    "source_url": "https://stockanalysis.com/stocks/atr/company/"
+  },
+  "BPRE": {
+    "industry": "Asset Management",
+    "reason": "StockAnalysis company profile page returned 404 during the first helper-driven production batch run; current canon groups listed funds under Financials / Asset Management.",
+    "sector": "Financials",
+    "source_url": "https://bluerock.com/bluerock-private-real-estate-fund/"
+  },
+  "BRR": {
+    "industry": "Capital Markets",
+    "reason": "StockAnalysis company profile page returned 404 during the first helper-driven production batch run; the stock overview page still exposed Financials / Capital Markets.",
+    "sector": "Financials",
+    "source_url": "https://stockanalysis.com/stocks/brr/"
+  },
+  "CMTV": {
+    "industry": "Banks - Regional",
+    "reason": "StockAnalysis company profile page returned 404 during the second helper-driven production batch run; current canon groups community bank holding companies under Financials / Banks - Regional.",
+    "sector": "Financials",
+    "source_url": "https://communitybancorpvt.com/overview/default.aspx"
+  },
+  "DBGI": {
+    "industry": "Apparel Retail",
+    "reason": "StockAnalysis company profile page returned 404 during the third helper-driven production batch run; external coverage consistently describes the company as a consumer cyclical apparel retailer.",
+    "sector": "Consumer Discretionary",
+    "source_url": "https://www.gurufocus.com/news/4088224/digital-brands-group-dbgi-joins-sp-total-market-index"
+  },
+  "FSSL": {
+    "industry": "Asset Management",
+    "reason": "StockAnalysis company profile page did not expose parsable sector/industry state during the fifth helper-driven production batch run; current canon groups listed funds under Financials / Asset Management.",
+    "sector": "Financials",
+    "source_url": "https://fsinvestments.com/investments/fssl/"
+  },
+  "GTERA": {
+    "industry": "Shell Companies",
+    "reason": "StockAnalysis company profile page returned 404 during the sixth helper-driven production batch run; current canon groups acquisition vehicles under Financials / Shell Companies.",
+    "sector": "Financials",
+    "source_url": "https://stockanalysis.com/stocks/gtera/"
+  },
+  "HTLM": {
+    "industry": "Specialty Retail",
+    "reason": "StockAnalysis company profile page returned 404 during the seventh helper-driven production batch run, but the stock overview page still exposed Consumer Discretionary / Specialty Retail.",
+    "sector": "Consumer Discretionary",
+    "source_url": "https://stockanalysis.com/stocks/htlm/"
+  },
+  "RNA": {
+    "industry": "Biotechnology",
+    "reason": "StockAnalysis company profile page returned 404 during the guarded batch cycle, but SEC filings and issuer materials identify Atrium Therapeutics as a cardiac RNA therapeutics biotechnology company.",
+    "sector": "Healthcare",
+    "source_url": "https://atriumtherapeutics.com/"
+  },
+  "SSM": {
+    "industry": "Auto Manufacturers",
+    "reason": "StockAnalysis company profile page did not expose parsable sector/industry state during the guarded batch cycle; current secondary market coverage still classifies Sono Group under auto manufacturing despite its solar-technology pivot.",
+    "sector": "Consumer Discretionary",
+    "source_url": "https://www.stocktitan.net/news/SSM/"
+  },
+  "TVC": {
+    "industry": "Utilities - Regulated Electric",
+    "reason": "StockAnalysis company profile page returned 404 during the guarded batch cycle; Tennessee Valley Authority is a federally owned electric utility and SEC SIC remains Electric Services.",
+    "sector": "Utilities",
+    "source_url": "https://www.tva.com/"
+  },
+  "VRM": {
+    "industry": "Credit Services",
+    "reason": "StockAnalysis company profile page returned 404 during the guarded batch cycle; current company profile centers on automotive finance and related analytics after the wind-down of the legacy used-car retail operation.",
+    "sector": "Financials",
+    "source_url": "https://ir.vroom.com/"
+  }
+}
